@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guest Login - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* CSS พื้นฐานเดิม */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { height: 100vh; width: 100%; overflow: hidden; position: relative; background-image: url("Gemini_Generated_Image_2bzspa2bzspa2bzs.png"); background-size: cover; background-position: center; }
+        
+        /* Background Stripes */
+        .background-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; z-index: 1; }
+        .column { flex: 1; height: 100%; }
+        .column:nth-child(odd) { background-color: #8c6e54; opacity: 0.95; }
+        .column:nth-child(even) { background-color: rgba(0,0,0,0.1); }
+        
+        /* Layout */
+        .content-wrapper { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 2; }
+        
+        /* กล่อง Login */
+        .glass-container { 
+            background: rgba(255, 255, 255, 0.9); /* ขาวทึบขึ้นหน่อยให้อ่านง่าย */
+            backdrop-filter: blur(10px); 
+            border-radius: 20px; 
+            padding: 40px; 
+            width: 420px; 
+            max-width: 90%; 
+            position: relative; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25); 
+            text-align: center; 
+        }
+
+        .close-btn { position: absolute; top: 20px; left: 20px; text-decoration: none; color: #555; font-weight: bold; font-size: 0.9rem; transition: 0.3s; }
+        .close-btn:hover { color: #000; }
+
+        h2 { color: #3e2723; margin-bottom: 10px; font-weight: 800; }
+        p { color: #666; margin-bottom: 25px; font-size: 0.9rem; }
+
+        /* ปุ่ม Social แบบเต็ม (เปลี่ยนเป็น a href เพื่อลิ้งค์ไปหน้าจำลอง) */
+        .btn-social {
+            display: flex; align-items: center; justify-content: center;
+            width: 100%; padding: 12px; border-radius: 50px;
+            text-decoration: none; font-weight: 600; font-size: 1rem;
+            margin-bottom: 15px; cursor: pointer; border: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-social:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        .btn-social i { margin-right: 10px; font-size: 1.2rem; }
+
+        .btn-fb { background-color: #1877F2; color: white; }
+        .btn-google { background-color: #fff; color: #555; border: 1px solid #ddd; }
+        
+        /* เส้นแบ่ง */
+        .divider { display: flex; align-items: center; margin: 20px 0; color: #888; font-size: 0.8rem; }
+        .divider::before, .divider::after { content: ''; flex: 1; border-bottom: 1px solid #ddd; }
+        .divider span { padding: 0 10px; }
+
+        /* ฟอร์ม Email ธรรมดา */
+        .form-group { text-align: left; margin-bottom: 15px; }
+        .form-control { width: 100%; padding: 12px 15px; border-radius: 10px; border: 1px solid #ccc; background: #f9f9f9; }
+        
+        .btn-continue {
+            width: 100%; padding: 12px; background-color: #3e2723; color: white;
+            border: none; border-radius: 10px; font-size: 1rem; cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-continue:hover { background-color: #5d4037; }
+
+    </style>
+</head>
+<body>
+    <div class="background-overlay"><div class="column"></div><div class="column"></div><div class="column"></div><div class="column"></div><div class="column"></div></div>
+    
+    <div class="content-wrapper">
+        <div class="glass-container">
+            <a href="select_role.html" class="close-btn">&lt; ย้อนกลับ</a>
+            
+            <h2>จองห้องพัก (Guest)</h2>
+            <p>เข้าสู่ระบบเพื่อเริ่มจองห้องได้เลยครับ</p>
+
+            <a href="sim_facebook.html" class="btn-social btn-fb">
+                <i class="fab fa-facebook"></i> ดำเนินการต่อด้วย Facebook
+            </a>
+
+            <a href="sim_google.html" class="btn-social btn-google">
+                <i class="fab fa-google"></i> ดำเนินการต่อด้วย Google
+            </a>
+
+            <div class="divider"><span>หรือใช้อีเมล</span></div>
+
+            <form onsubmit="loginWithEmail(event)">
+                <div class="form-group">
+                    <input type="email" class="form-control" placeholder="กรอกอีเมลของคุณเพื่อเริ่มจอง..." required>
+                </div>
+                <button type="submit" class="btn-continue">เข้าสู่ระบบ</button>
+            </form>
+
+        </div>
+    </div>
+
+    <script>
+        // สำหรับ Email ให้วิ่งไปหน้าจองเลย ไม่ต้องมีหน้าจำลอง
+        function loginWithEmail(event) {
+            event.preventDefault();
+            // alert("เข้าสู่ระบบเรียบร้อย!"); // เอาออกได้ถ้าไม่อยากให้เด้งเตือน
+            window.location.href = 'booking.html'; 
+        }
+    </script>
+</body>
+</html>

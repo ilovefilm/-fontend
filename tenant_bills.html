@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ชำระค่าเช่า - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root { --primary: #3e2723; --secondary: #8d6e63; --bg: #f5f1e8; --success: #2e7d32; --warning: #ffa000; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg); color: #333; padding-bottom: 80px; }
+
+        /* Header */
+        header {
+            background: var(--primary); color: white; padding: 25px 20px 40px;
+            border-radius: 0 0 30px 30px; box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .user-name { font-size: 1.4rem; font-weight: 600; }
+        .room-badge { background: rgba(255,255,255,0.2); padding: 5px 12px; border-radius: 20px; font-size: 0.9rem; }
+
+        /* Bill Card */
+        .container { max-width: 600px; margin: -30px auto 0; padding: 0 20px; }
+        .bill-card {
+            background: white; border-radius: 20px; padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); position: relative; overflow: hidden;
+        }
+        .bill-month { text-align: center; margin-bottom: 20px; border-bottom: 2px dashed #eee; padding-bottom: 15px; }
+        .bill-month h2 { color: var(--primary); font-size: 1.2rem; }
+        
+        .bill-item { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 1rem; color: #555; }
+        .bill-item i { width: 25px; color: var(--secondary); }
+        .sub-text { font-size: 0.8rem; color: #999; display: block; margin-left: 28px; margin-bottom: 15px; }
+        
+        .total-row {
+            margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .total-price { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+
+        /* Payment Button & Status */
+        .btn-pay {
+            width: 100%; padding: 15px; background: var(--primary); color: white; border: none;
+            border-radius: 12px; font-size: 1.1rem; font-weight: 600; cursor: pointer; margin-top: 20px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            box-shadow: 0 5px 15px rgba(62, 39, 35, 0.3); transition: 0.2s;
+        }
+        .btn-pay:active { transform: scale(0.98); }
+
+        .status-box { margin-top: 20px; text-align: center; padding: 15px; border-radius: 10px; font-weight: bold; }
+        .status-pending { background: #fff3e0; color: var(--warning); border: 1px solid #ffe0b2; }
+        .status-paid { background: #e8f5e9; color: var(--success); border: 1px solid #c8e6c9; }
+
+        /* History List */
+        .history-section { margin-top: 30px; }
+        .section-title { font-size: 1.1rem; color: var(--primary); margin-bottom: 15px; font-weight: 600; }
+        .history-item {
+            background: white; padding: 15px; border-radius: 12px; margin-bottom: 10px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; width: 100%; background: white;
+            display: flex; justify-content: space-around; padding: 10px 0;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.05); z-index: 99;
+        }
+        .nav-item {
+            text-decoration: none; color: #999; text-align: center; font-size: 0.8rem;
+            flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
+        }
+        .nav-item.active { color: var(--primary); font-weight: 600; }
+        .nav-item i { font-size: 1.4rem; }
+
+        /* Modal styling */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 20px; width: 340px; text-align: center; position: relative; max-height: 90vh; overflow-y: auto; }
+        .file-input-wrapper { margin-top: 15px; position: relative; overflow: hidden; display: inline-block; }
+        .btn-upload { border: 2px dashed #ccc; padding: 10px; width: 100%; border-radius: 8px; cursor: pointer; color: #666; background: #fafafa; }
+        
+        /* Bank Details Box */
+        .bank-details { background: #f0f4c3; padding: 15px; border-radius: 10px; margin: 15px 0; text-align: left; border: 1px solid #dce775; }
+        .bank-details p { margin-bottom: 5px; font-size: 0.9rem; color: #555; }
+        .bank-acc-num { font-size: 1.4rem; font-weight: 700; color: var(--primary); letter-spacing: 1px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-top">
+            <div>
+                <div class="user-name">สวัสดี, คุณลูกค้า</div>
+                <div style="font-size: 0.9rem; opacity: 0.8;">The One House 3</div>
+            </div>
+            <div class="room-badge" id="roomDisplay">Loading...</div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="noBillMessage" style="display:none; text-align:center; padding:50px; color:#888;">
+            <i class="fas fa-file-invoice" style="font-size:3rem; margin-bottom:10px;"></i><br>
+            ยังไม่มีบิลเรียกเก็บในขณะนี้
+        </div>
+
+        <div class="bill-card" id="billCard" style="display:none;">
+            <div class="bill-month">
+                <h2>บิลประจำเดือนนี้</h2>
+                <span id="dueDate">กรุณาชำระภายในวันที่ 5</span>
+            </div>
+
+            <div class="bill-item">
+                <div><i class="fas fa-home"></i> ค่าเช่าห้อง</div>
+                <div id="rentCost">3,500 ฿</div>
+            </div>
+
+            <div class="bill-item">
+                <div><i class="fas fa-bolt"></i> ค่าไฟฟ้า (7บ./หน่วย)</div>
+                <div id="elecCost">0 ฿</div>
+            </div>
+            <span class="sub-text" id="elecDetail">มิเตอร์: -</span>
+
+            <div class="bill-item">
+                <div><i class="fas fa-tint"></i> ค่าน้ำ (18บ./หน่วย)</div>
+                <div id="waterCost">0 ฿</div>
+            </div>
+            <span class="sub-text" id="waterDetail">มิเตอร์: -</span>
+
+            <div class="total-row">
+                <span>ยอดชำระรวม</span>
+                <span class="total-price" id="totalPrice">0 ฿</span>
+            </div>
+
+            <div id="actionArea">
+                <button class="btn-pay" onclick="openPayment()"><i class="fas fa-money-bill-wave"></i> ชำระเงิน / แนบสลิป</button>
+            </div>
+        </div>
+
+        <div class="history-section">
+            <div class="section-title">ประวัติการชำระเงิน</div>
+            <div class="history-item">
+                <div>
+                    <div style="font-weight: 600;">เดือนที่แล้ว</div>
+                    <div style="font-size: 0.8rem; color:#888;">จ่ายเมื่อ 04 ม.ค.</div>
+                </div>
+                <div style="status-paid" style="color:#2e7d32;">ชำระแล้ว</div>
+            </div>
+        </div>
+    </main>
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active"><i class="fas fa-wallet"></i> บิล/ชำระเงิน</a>
+        
+        <a href="tenant_reports.html" class="nav-item"><i class="fas fa-tools"></i> แจ้งซ่อม</a>
+        
+        <a href="index.html" class="nav-item"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+    </nav>
+
+    <div class="modal" id="paymentModal">
+        <div class="modal-content">
+            <h3 style="color:var(--primary);">ช่องทางการชำระเงิน</h3>
+            
+            <div class="bank-details">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+                    <i class="fas fa-university fa-2x" style="color:#00a950;"></i> <div>
+                        <div style="font-weight:bold;">ธนาคารกสิกรไทย (K-Bank)</div>
+                        <div style="font-size:0.8rem;">ออมทรัพย์</div>
+                    </div>
+                </div>
+                <p>เลขที่บัญชี:</p>
+                <div class="bank-acc-num">000-0-00000-0</div> 
+                <p>ชื่อบัญชี: <b>หอพัก The One House 3</b></p>
+            </div>
+
+            <p style="font-size:0.9rem; color:#777;">หรือสแกน QR Code</p>
+            <img src="https://upload.wikimedia.org/wikipedia/commons/d/d0/QR_code_for_mobile_English_Wikipedia.svg" style="width:120px; margin:5px 0 15px;">
+            
+            <hr style="border:none; border-top:1px dashed #ccc; margin:10px 0;">
+
+            <p style="margin-bottom:10px;">ยอดโอน: <b id="modalTotal" style="color:var(--primary); font-size:1.2rem;">0</b> บาท</p>
+            
+            <input type="file" id="slipInput" accept="image/*" style="display:none;" onchange="handleFileSelect()">
+            <button class="btn-upload" onclick="document.getElementById('slipInput').click()">
+                <i class="fas fa-image"></i> กดเพื่อแนบรูปสลิป
+            </button>
+            <div id="fileName" style="font-size:0.8rem; color:green; margin-top:5px; height:20px;"></div>
+
+            <button onclick="confirmUpload()" style="width:100%; padding:12px; background:var(--primary); color:white; border:none; border-radius:8px; margin-top:15px; font-weight:bold;">ยืนยันการโอนเงิน</button>
+            <button onclick="document.getElementById('paymentModal').style.display='none'" style="background:none; border:none; margin-top:10px; color:#777;">ปิดหน้าต่าง</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ส่วนตั้งค่า (Simulation) ---
+        const MY_ROOM = "105"; 
+        const RENT_PRICE = 3500;
+        const ELEC_RATE = 7;
+        const WATER_RATE = 18;
+
+        let allBills = JSON.parse(localStorage.getItem('apartment_bills')) || {};
+        let myBill = allBills[MY_ROOM];
+
+        // --- เริ่มทำงาน ---
+        document.getElementById('roomDisplay').innerText = `Room ${MY_ROOM}`;
+
+        if (!myBill || !myBill.elec_new) {
+            document.getElementById('noBillMessage').style.display = 'block';
+        } else {
+            renderBill();
+        }
+
+        function renderBill() {
+            document.getElementById('billCard').style.display = 'block';
+
+            let elecUnits = myBill.elec_new - myBill.elec_old;
+            let elecPrice = elecUnits * ELEC_RATE;
+
+            let waterUnits = myBill.water_new - myBill.water_old;
+            let waterPrice = waterUnits * WATER_RATE;
+
+            let total = RENT_PRICE + elecPrice + waterPrice;
+
+            document.getElementById('rentCost').innerText = RENT_PRICE.toLocaleString() + ' ฿';
+            document.getElementById('elecCost').innerText = elecPrice.toLocaleString() + ' ฿';
+            document.getElementById('elecDetail').innerText = `มิเตอร์: ${myBill.elec_old} -> ${myBill.elec_new} (${elecUnits} หน่วย)`;
+            document.getElementById('waterCost').innerText = waterPrice.toLocaleString() + ' ฿';
+            document.getElementById('waterDetail').innerText = `มิเตอร์: ${myBill.water_old} -> ${myBill.water_new} (${waterUnits} หน่วย)`;
+            document.getElementById('totalPrice').innerText = total.toLocaleString() + ' ฿';
+            document.getElementById('modalTotal').innerText = total.toLocaleString();
+
+            const actionArea = document.getElementById('actionArea');
+            if (myBill.status === 'pending') {
+                actionArea.innerHTML = `<div class="status-box status-pending"><i class="fas fa-clock"></i> รอเจ้าของหอตรวจสอบสลิป</div>`;
+            } else if (myBill.status === 'paid') {
+                actionArea.innerHTML = `<div class="status-box status-paid"><i class="fas fa-check-circle"></i> ชำระเรียบร้อยแล้ว</div>`;
+            } else {
+                actionArea.innerHTML = `<button class="btn-pay" onclick="openPayment()"><i class="fas fa-money-bill-wave"></i> ชำระเงิน / แนบสลิป</button>`;
+            }
+        }
+
+        // --- ส่วนจัดการอัปโหลดสลิป ---
+        function openPayment() {
+            document.getElementById('paymentModal').style.display = 'flex';
+        }
+
+        let selectedSlipBase64 = null;
+
+        function handleFileSelect() {
+            const fileInput = document.getElementById('slipInput');
+            const file = fileInput.files[0];
+            if (file) {
+                document.getElementById('fileName').innerText = "✓ เลือกไฟล์: " + file.name;
+                
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = function(e) {
+                    selectedSlipBase64 = e.target.result;
+                };
+            }
+        }
+
+        function confirmUpload() {
+            if (!selectedSlipBase64) {
+                alert('กรุณาแนบรูปสลิปโอนเงิน เพื่อยืนยันครับ');
+                return;
+            }
+
+            allBills[MY_ROOM].slip = selectedSlipBase64;
+            allBills[MY_ROOM].status = 'pending'; 
+            
+            localStorage.setItem('apartment_bills', JSON.stringify(allBills));
+
+            alert('ส่งสลิปยืนยันเรียบร้อย! รอแอดมินตรวจสอบครับ');
+            document.getElementById('paymentModal').style.display = 'none';
+            location.reload();
+        }
+    </script>
+</body>
+</html>

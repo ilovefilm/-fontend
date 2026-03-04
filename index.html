@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- CSS Theme Chocolate --- */
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: #ffffff; color: #333; }
+
+        /* Navbar */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 50px; z-index: 1000;
+            background: linear-gradient(to bottom, rgba(62, 39, 35, 0.8), transparent);
+            transition: all 0.4s ease;
+        }
+        header.scrolled {
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 10px 50px;
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: #3e2723; text-shadow: 0px 0px 10px rgba(255,255,255,0.5); }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links li a { text-decoration: none; color: #3e2723; font-weight: 600; font-size: 1rem; transition: color 0.3s; text-shadow: 0px 0px 5px rgba(255,255,255,0.5); }
+        .nav-links li a:hover { color: #8d6e63; }
+        .btn-login { text-decoration: none; background-color: rgba(161, 136, 127, 0.9); color: #fff; padding: 8px 20px; border-radius: 20px; font-size: 0.9rem; font-weight: 500; transition: 0.3s; }
+        .btn-login:hover { background-color: #8d6e63; transform: translateY(-2px); }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh; width: 100%;
+            background-image: url("Gemini_Generated_Image_2bzspa2bzspa2bzs.png"); 
+            background-size: cover; background-position: center;
+            display: flex; justify-content: center; align-items: center;
+            text-align: center; position: relative;
+        }
+        .hero::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(62, 39, 35, 0.2); 
+        }
+        .hero-content { position: relative; z-index: 1; }
+        .hero-content h1 {
+            font-size: 4.5rem; color: #fff; font-weight: 800; line-height: 1.2; text-transform: uppercase;
+            text-shadow: 2px 2px 0px #3e2723, 0px 0px 20px rgba(0,0,0,0.3);
+        }
+
+        /* --- NEW SECTION: Check Status Style --- */
+        .check-status-section {
+            background-color: #f5f1e8; border-radius: 15px; padding: 30px;
+            margin-bottom: 50px; text-align: center; box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+        .status-form {
+            display: flex; justify-content: center; gap: 10px; max-width: 500px; margin: 20px auto 0;
+        }
+        .input-status {
+            flex: 1; padding: 12px; border: 1px solid #d7ccc8; border-radius: 8px; font-size: 1rem;
+        }
+        .btn-check {
+            background: #3e2723; color: white; border: none; padding: 0 25px; border-radius: 8px; cursor: pointer; transition: 0.3s;
+        }
+        .btn-check:hover { background: #5d4037; }
+        
+        /* Status Result Box */
+        .status-result {
+            margin-top: 20px; padding: 15px; border-radius: 8px; display: none; animation: fadeIn 0.5s;
+        }
+        .status-pending { background: #fff8e1; color: #f57f17; border: 1px solid #ffe082; }
+        .status-confirmed { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+        .status-rejected { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Content Layout */
+        .container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
+        h2.section-title { font-size: 1.8rem; color: #000; font-weight: 700; margin-bottom: 30px; display: flex; align-items: center; gap: 10px; }
+
+        /* Gallery Slider */
+        .gallery-wrapper { position: relative; width: 100%; overflow: hidden; }
+        
+        .gallery-slider { 
+            display: flex; 
+            overflow-x: auto; 
+            gap: 20px; 
+            padding: 10px 0 20px 0;
+            scroll-behavior: auto; 
+            scrollbar-width: none; 
+            -ms-overflow-style: none;
+            cursor: grab; 
+        }
+        .gallery-slider:active { cursor: grabbing; } 
+        .gallery-slider::-webkit-scrollbar { display: none; }
+        
+        .gallery-item { 
+            min-width: 300px; height: 220px; 
+            border-radius: 15px; overflow: hidden; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); 
+            transition: transform 0.3s; flex-shrink: 0; 
+        }
+        .gallery-item:hover { transform: scale(1.02); }
+        .gallery-item img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+        /* Featured Room */
+        .featured-room { display: flex; gap: 50px; align-items: flex-start; margin-top: 50px; }
+        .room-image { flex: 1; border-radius: 15px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-height: 400px; }
+        .room-image img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.5s ease; }
+        .room-info { flex: 1; }
+        .room-info h3 { font-size: 1.5rem; color: #6d6d6d; margin-bottom: 15px; }
+        .room-desc { font-size: 1rem; color: #555; line-height: 1.6; margin-bottom: 20px; }
+        .facilities-list { list-style: none; }
+        .facilities-list li { margin-bottom: 8px; color: #444; font-size: 0.95rem; }
+
+        /* Footer */
+        footer { background: #3e2723; color: #fff; text-align: center; padding: 20px; margin-top: 50px; }
+
+        @media (max-width: 768px) {
+            header { padding: 15px 20px; flex-direction: column; background: rgba(255,255,255,0.95); }
+            .nav-links { margin: 15px 0; gap: 15px; font-size: 0.9rem; }
+            .hero-content h1 { font-size: 2.5rem; }
+            .featured-room { flex-direction: column; }
+            .room-image { width: 100%; }
+            .status-form { flex-direction: column; }
+            .btn-check { padding: 12px; margin-top: 5px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header id="navbar">
+        <div class="logo">The one house3</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">หน้าหลัก</a></li>
+                <li><a href="select_role.html">จองห้อง</a></li>
+                <li><a href="rules.html">กฎหอพัก</a></li>
+                <li><a href="reviews.html">รีวิว</a></li>
+            </ul>
+        </nav>
+       <a href="select_role.html" class="btn-login">เข้าสู่ระบบ/ลงทะเบียน</a>
+    </header>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1>WELCOME TO<br>THE ONE HOUSE 3</h1>
+        </div>
+    </section>
+
+    <main class="container">
+
+        <section class="check-status-section">
+            <h2 style="color:var(--primary); justify-content:center; display:flex; align-items:center; gap:10px;">
+                <i class="fas fa-search"></i> ตรวจสอบสถานะการจอง
+            </h2>
+            <p style="color:#666; margin-top:5px;">กรอกเบอร์โทรศัพท์ที่ใช้จองเพื่อดูผลการอนุมัติ</p>
+            
+            <div class="status-form">
+                <input type="tel" id="checkPhone" class="input-status" placeholder="เบอร์โทรศัพท์ (เช่น 081xxxxxxx)">
+                <button onclick="checkBookingStatus()" class="btn-check">ค้นหา</button>
+            </div>
+
+            <div id="statusResult" class="status-result">
+                </div>
+        </section>
+        <section id="gallery">
+            <h2 class="section-title">บริเวณหอพัก/ภายใน</h2>
+            <div class="gallery-wrapper">
+                <div class="gallery-slider" id="gallerySlider">
+                    <div class="gallery-item"><img id="imgGal1" src="https://images.unsplash.com/photo-1555854877-bab0e564b8d5?q=80&w=2069" alt="หอพัก 1"></div>
+                    <div class="gallery-item"><img id="imgGal2" src="https://images.unsplash.com/photo-1522771753035-1a5b6562f3ba?q=80&w=2070" alt="หอพัก 2"></div>
+                    <div class="gallery-item"><img id="imgGal3" src="https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=2080" alt="หอพัก 3"></div>
+                    <div class="gallery-item"><img id="imgGal4" src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?q=80&w=2070" alt="หอพัก 4"></div>
+                    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1484154218962-a1c002085d2f?q=80&w=2070" alt="หอพัก 5"></div>
+                    <div class="gallery-item"><img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4f9d?q=80&w=2070" alt="หอพัก 6"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="featured">
+            <h2 class="section-title">ห้องแนะนำ 🔥</h2>
+            
+            <div class="featured-room">
+                <div class="room-image">
+                    <img id="featImg" src="https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?q=80&w=2070" alt="ห้องแนะนำ">
+                </div>
+
+                <div class="room-info">
+                    <h3 id="featTitle">ห้อง C</h3>
+                    <p id="featDesc" class="room-desc">
+                        พื้นที่กว้าง ใกล้มหาวิทยาลัยพะเยา ใกล้สถานที่ท่องเที่ยว<br>
+                        สิ่งอำนวยความสะดวกครบครัน
+                    </p>
+                    <ul id="featFacilities" class="facilities-list">
+                        <li>1. เตียง 5.5 ฟุต</li>
+                        <li>2. โต๊ะเครื่องแป้ง</li>
+                        <li>3. เครื่องทำน้ำอุ่น</li>
+                        <li>4. อ่างล้างจาน</li>
+                        <li>5. ตู้เย็น</li>
+                        <li>6. ตู้เสื้อผ้า</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; The One House 3</p>
+    </footer>
+
+    <script>
+        // 1. ฟังก์ชันตรวจสอบสถานะ (NEW)
+        function checkBookingStatus() {
+            const phone = document.getElementById('checkPhone').value.trim();
+            const resultBox = document.getElementById('statusResult');
+
+            if (!phone) {
+                alert('กรุณากรอกเบอร์โทรศัพท์');
+                return;
+            }
+
+            // ดึงข้อมูลการจองทั้งหมด
+            const bookings = JSON.parse(localStorage.getItem('booking_requests')) || [];
+            
+            // หาการจองล่าสุดของเบอร์นี้ (ใช้ .filter แล้วเอาตัวสุดท้าย .pop)
+            const myBooking = bookings.filter(b => b.customerPhone === phone).pop();
+
+            if (myBooking) {
+                let statusText = '';
+                let statusClass = '';
+                let icon = '';
+
+                if (myBooking.status === 'pending') {
+                    statusText = '⏳ รอการตรวจสอบจากเจ้าหน้าที่';
+                    statusClass = 'status-pending';
+                } else if (myBooking.status === 'confirmed') {
+                    statusText = '✅ การจองได้รับการอนุมัติแล้ว! (ห้องพักพร้อมเข้าอยู่)';
+                    statusClass = 'status-confirmed';
+                } else if (myBooking.status === 'rejected') {
+                    statusText = '❌ การจองไม่ผ่านการอนุมัติ (กรุณาติดต่อเจ้าหน้าที่)';
+                    statusClass = 'status-rejected';
+                }
+
+                resultBox.innerHTML = `
+                    <h3 style="margin-bottom:5px;">คุณ ${myBooking.customerName}</h3>
+                    <div style="font-size:1.1rem; font-weight:bold;">${statusText}</div>
+                    <p style="margin-top:5px; font-size:0.9rem;">จองเมื่อ: ${myBooking.timestamp}</p>
+                `;
+                resultBox.className = 'status-result ' + statusClass;
+                resultBox.style.display = 'block';
+
+            } else {
+                resultBox.innerHTML = `<span style="color:red;">ไม่พบข้อมูลการจองของเบอร์โทรศัพท์นี้</span>`;
+                resultBox.className = 'status-result';
+                resultBox.style.background = '#fff';
+                resultBox.style.display = 'block';
+            }
+        }
+
+        // 2. Navbar Scroll Effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 3. Gallery Auto Scroll
+        const slider = document.getElementById('gallerySlider');
+        let isHovering = false;
+        slider.addEventListener('wheel', (evt) => {
+            evt.preventDefault();
+            slider.scrollLeft += evt.deltaY;
+        });
+        slider.addEventListener('mouseenter', () => isHovering = true);
+        slider.addEventListener('mouseleave', () => isHovering = false);
+
+        function autoScroll() {
+            if (!isHovering) {
+                slider.scrollLeft += 1; 
+                if(slider.scrollLeft >= (slider.scrollWidth - slider.clientWidth)) {
+                    slider.scrollLeft = 0;
+                }
+            }
+            requestAnimationFrame(autoScroll);
+        }
+        autoScroll();
+
+        // 4. Admin Data Integration
+        window.addEventListener('load', function() {
+            const data = JSON.parse(localStorage.getItem('websiteData'));
+            if (data) {
+                if (data.featTitle) document.getElementById('featTitle').innerText = data.featTitle;
+                if (data.featDesc) document.getElementById('featDesc').innerText = data.featDesc;
+                if (data.featImg && data.featImg !== "") document.getElementById('featImg').src = data.featImg;
+                if (data.featFacilities) {
+                    const ul = document.getElementById('featFacilities');
+                    ul.innerHTML = ''; 
+                    const items = data.featFacilities.split(',');
+                    items.forEach(item => {
+                        const li = document.createElement('li');
+                        li.innerText = '• ' + item.trim();
+                        ul.appendChild(li);
+                    });
+                }
+                if (data.gal1) document.getElementById('imgGal1').src = data.gal1;
+                if (data.gal2) document.getElementById('imgGal2').src = data.gal2;
+                if (data.gal3) document.getElementById('imgGal3').src = data.gal3;
+                if (data.gal4) document.getElementById('imgGal4').src = data.gal4;
+            }
+        });
+    </script>
+
+</body>
+</html>

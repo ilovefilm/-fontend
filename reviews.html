@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รีวิวจากผู้พักจริง - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- Theme Colors --- */
+        :root {
+            --primary: #4a3733;      
+            --accent: #8d6e63;       
+            --bg-cream: #f9f7f2;     
+            --gold: #ffb400;         /* สีดาว */
+            --text-gray: #666;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg-cream); color: #333; }
+
+        /* --- Navbar --- */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 50px; z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links li a { text-decoration: none; color: var(--primary); font-weight: 600; font-size: 1rem; transition: 0.3s; }
+        .nav-links li a:hover, .nav-links li a.active { color: var(--accent); }
+        
+        .btn-login {
+            text-decoration: none; background-color: var(--accent); color: #fff;
+            padding: 8px 20px; border-radius: 20px; font-size: 0.9rem; font-weight: 500; transition: 0.3s;
+        }
+        .btn-login:hover { background-color: var(--primary); transform: translateY(-2px); }
+
+        /* --- Hero Section --- */
+        .page-header {
+            height: 350px;
+            /* รูปคนคุยกัน หรือบรรยากาศผ่อนคลาย */
+            background-image: linear-gradient(rgba(74, 55, 51, 0.8), rgba(74, 55, 51, 0.8)), 
+                              url('https://images.unsplash.com/photo-1543269865-cbf427effbad?q=80&w=2070');
+            background-size: cover; background-position: center;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white; margin-bottom: 50px;
+        }
+        .page-header h1 { font-size: 3rem; margin-bottom: 10px; font-weight: 700; letter-spacing: 1px; }
+        .page-header p { font-size: 1.1rem; opacity: 0.9; }
+
+        /* --- Container --- */
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px 80px; }
+
+        /* --- Rating Overview Box --- */
+        .rating-overview {
+            background: white; border-radius: 15px; padding: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            display: flex; align-items: center; gap: 40px;
+            margin-bottom: 50px; flex-wrap: wrap;
+        }
+        
+        .total-score { text-align: center; min-width: 150px; }
+        .total-score h2 { font-size: 4rem; color: var(--primary); line-height: 1; }
+        .total-score span { color: var(--text-gray); font-size: 1rem; }
+        .stars-big { color: var(--gold); font-size: 1.2rem; margin: 10px 0; }
+
+        .score-bars { flex: 1; min-width: 300px; }
+        .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.9rem; color: var(--text-gray); }
+        .progress-bg { flex: 1; height: 8px; background: #eee; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: var(--accent); border-radius: 4px; }
+
+        /* --- Reviews Grid --- */
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 25px; }
+
+        .review-card {
+            background: white; border-radius: 12px; padding: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            transition: transform 0.3s; border: 1px solid #eee;
+        }
+        .review-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.08); }
+
+        .reviewer-header { display: flex; align-items: center; margin-bottom: 15px; }
+        .avatar {
+            width: 50px; height: 50px; border-radius: 50%; background: #ddd;
+            margin-right: 15px; overflow: hidden;
+        }
+        .avatar img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .reviewer-info h4 { color: var(--primary); font-size: 1rem; margin-bottom: 2px; }
+        .reviewer-info span { font-size: 0.8rem; color: #999; }
+        .review-stars { color: var(--gold); font-size: 0.9rem; margin-bottom: 15px; }
+        .review-text { color: #555; line-height: 1.6; font-size: 0.95rem; }
+
+        /* --- Call to Action (Write Review) --- */
+        .write-review-section {
+            text-align: center; margin-top: 60px; padding: 40px;
+            background: #fff; border-radius: 15px; border: 2px dashed var(--accent);
+        }
+        .write-review-section h3 { color: var(--primary); margin-bottom: 15px; }
+        .btn-write {
+            display: inline-block; background: var(--primary); color: white;
+            padding: 12px 30px; border-radius: 30px; text-decoration: none;
+            transition: 0.3s; cursor: pointer;
+        }
+        .btn-write:hover { background: var(--accent); transform: scale(1.05); }
+
+        /* Footer */
+        footer { background: var(--primary); color: #fff; text-align: center; padding: 20px; margin-top: auto; }
+
+        @media (max-width: 768px) {
+            header { flex-direction: column; padding: 15px; }
+            .rating-overview { flex-direction: column; text-align: center; gap: 20px; }
+            .reviews-grid { grid-template-columns: 1fr; }
+            .bar-row { justify-content: center; } /* จัดกึ่งกลางบนมือถือ */
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">The one house3</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">หน้าหลัก</a></li>
+                <li><a href="booking.html">จองห้อง</a></li>
+                <li><a href="rules.html">กฎหอพัก</a></li>
+                <li><a href="reviews.html" class="active">รีวิว</a></li>
+            </ul>
+        </nav>
+        <a href="select_role.html" class="btn-login">เข้าสู่ระบบ/ลงทะเบียน</a>
+    </header>
+
+    <section class="page-header">
+        <h1>GUEST REVIEWS</h1>
+        <p>ความประทับใจจากผู้อยู่อาศัยจริง</p>
+    </section>
+
+    <main class="container">
+        
+        <div class="rating-overview">
+            <div class="total-score">
+                <h2>4.8</h2>
+                <div class="stars-big">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i>
+                </div>
+                <span>จาก 125 รีวิว</span>
+            </div>
+            <div class="score-bars">
+                <div class="bar-row">
+                    <span>5 ดาว</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 85%;"></div></div>
+                    <span>85%</span>
+                </div>
+                <div class="bar-row">
+                    <span>4 ดาว</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 10%;"></div></div>
+                    <span>10%</span>
+                </div>
+                <div class="bar-row">
+                    <span>3 ดาว</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 3%;"></div></div>
+                    <span>3%</span>
+                </div>
+                <div class="bar-row">
+                    <span>2 ดาว</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 1%;"></div></div>
+                    <span>1%</span>
+                </div>
+                <div class="bar-row">
+                    <span>1 ดาว</span>
+                    <div class="progress-bg"><div class="progress-fill" style="width: 1%;"></div></div>
+                    <span>1%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="reviews-grid">
+            
+            <div class="review-card">
+                <div class="reviewer-header">
+                    <div class="avatar"><img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?q=80&w=2070" alt="User1"></div>
+                    <div class="reviewer-info">
+                        <h4>น้องพลอย (นิสิต ม.พะเยา)</h4>
+                        <span>พักเมื่อ: มกราคม 2024</span>
+                    </div>
+                </div>
+                <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="review-text">"ชอบที่นี่มากค่ะ ห้องกว้างกว่าหออื่นในราคาเท่ากัน พี่คนดูแลใจดีมาก เวลามีของพัสดุมาส่งก็เก็บไว้ให้อย่างดี อินเทอร์เน็ตแรงใช้เรียนออนไลน์ได้สบายเลยค่ะ แนะนำเลย"</p>
+            </div>
+
+            <div class="review-card">
+                <div class="reviewer-header">
+                    <div class="avatar"><img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=1000" alt="User2"></div>
+                    <div class="reviewer-info">
+                        <h4>คุณเอ็ม (วัยทำงาน)</h4>
+                        <span>พักเมื่อ: ธันวาคม 2023</span>
+                    </div>
+                </div>
+                <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div>
+                <p class="review-text">"บรรยากาศเงียบสงบดีครับ เหมาะสำหรับคนทำงานที่ต้องการพักผ่อน เฟอร์นิเจอร์ครบ หิ้วกระเป๋าใบเดียวเข้าอยู่ได้เลย ที่จอดรถมอเตอร์ไซค์สะดวก เสียดายนิดนึงตรงที่จอดรถยนต์เต็มเร็วช่วงค่ำ แต่รวมๆ ดีมากครับ"</p>
+            </div>
+
+            <div class="review-card">
+                <div class="reviewer-header">
+                    <div class="avatar"><img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=1000" alt="User3"></div>
+                    <div class="reviewer-info">
+                        <h4>น้องบีม (นิสิตปี 1)</h4>
+                        <span>พักเมื่อ: กุมภาพันธ์ 2024</span>
+                    </div>
+                </div>
+                <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div>
+                <p class="review-text">"ประทับใจความสะอาดค่ะ แม่บ้านทำความสะอาดส่วนกลางทุกวัน หอใหม่มาก ระบบคีย์การ์ดปลอดภัย รู้สึกอุ่นใจตอนกลับดึกๆ เพื่อนข้างห้องก็น่ารัก ไม่เสียงดังรบกวนกัน"</p>
+            </div>
+
+            <div class="review-card">
+                <div class="reviewer-header">
+                    <div class="avatar"><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?q=80&w=1000" alt="User4"></div>
+                    <div class="reviewer-info">
+                        <h4>คุณวิชัย</h4>
+                        <span>พักเมื่อ: ตุลาคม 2023</span>
+                    </div>
+                </div>
+                <div class="review-stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i></div>
+                <p class="review-text">"น้ำไหลแรง เครื่องทำน้ำอุ่นร้อนเร็วทันใจ แอร์เย็นฉ่ำ ค่าไฟคิดตามมิเตอร์จริงไม่มีบวกเพิ่ม อันนี้แฟร์มากครับ อยู่มา 2 ปีแล้วยังไม่อยากย้ายไปไหน"</p>
+            </div>
+
+        </div>
+
+        <div class="write-review-section">
+            <h3>คุณพักอาศัยอยู่ที่นี่ใช่ไหม?</h3>
+            <p style="margin-bottom: 20px; color: #666;">แบ่งปันประสบการณ์ของคุณเพื่อให้เพื่อนๆ ตัดสินใจได้ง่ายขึ้น</p>
+            <a href="#" class="btn-write" onclick="alert('ระบบเขียนรีวิวจะเปิดให้ใช้งานเร็วๆ นี้ครับ!')"><i class="fas fa-pen"></i> เขียนรีวิว</a>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; The One House 3 - ขอบคุณสำหรับทุกคำติชม</p>
+    </footer>
+
+</body>
+</html>

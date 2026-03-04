@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จองห้องพัก - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #4a3733; 
+            --secondary: #8d6e63;
+            --bg: #f5f1e8;
+            --text-color: #333;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg); color: var(--text-color); padding-bottom: 50px; }
+
+        .navbar {
+            background: #4a3733; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100;
+        }
+        .nav-brand { font-size: 1.5rem; font-weight: 800; color: #fff; text-decoration: none; letter-spacing: 1px; }
+        .nav-right a { color: #eaddcf; text-decoration: none; font-weight: 400; margin-left: 20px; transition: 0.3s;}
+        .nav-right a:hover { color: #fff; }
+
+        .hero-section {
+            background-image: linear-gradient(rgba(74, 55, 51, 0.7), rgba(74, 55, 51, 0.7)), url('https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?q=80&w=2070');
+            background-size: cover; background-position: center;
+            height: 250px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white; margin-bottom: 40px;
+        }
+        .hero-title { font-size: 2.5rem; font-weight: 700; margin-bottom: 10px; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+        .grid-container {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px; 
+        }
+
+        .room-card {
+            background: white; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s; cursor: pointer; text-decoration: none; color: inherit;
+            display: flex; flex-direction: column;
+        }
+        .room-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); }
+        
+        .img-wrapper { height: 200px; overflow: hidden; position: relative; background: #ddd; }
+        .room-img { width: 100%; height: 100%; object-fit: cover; transition: 0.5s; }
+        .room-card:hover .room-img { transform: scale(1.1); }
+
+        .status-tag {
+            position: absolute; top: 10px; right: 10px;
+            padding: 5px 12px; border-radius: 20px;
+            font-size: 0.8rem; font-weight: 600; color: white;
+            z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .st-empty { background: #4caf50; }
+        .st-occupied { background: #ef5350; }
+
+        .card-body { padding: 20px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .room-num { font-size: 1.4rem; font-weight: 700; color: var(--primary); margin-bottom: 5px; }
+        .room-price { font-size: 1.1rem; color: #666; font-weight: 500; margin-bottom: 10px; }
+        .room-desc { font-size: 0.9rem; color: #888; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 15px; }
+        
+        .btn-view {
+            text-align: center; width: 100%; padding: 10px; border-radius: 6px;
+            background: var(--primary); color: white; border: none; font-weight: 500;
+            margin-top: auto; transition: 0.2s;
+        }
+        .btn-view:hover { background: var(--secondary); }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="#" class="nav-brand">THE ONE HOUSE 3</a>
+        <div class="nav-right">
+            <a href="index.html">หน้าแรก</a>
+            <a href="booking.html" style="font-weight:600; color:white;">ห้องพัก</a>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <h1 class="hero-title">ห้องพักของเรา</h1>
+        <p>บรรยากาศเงียบสงบ เฟอร์นิเจอร์ครบครัน พร้อมเข้าอยู่</p>
+    </header>
+
+    <div class="container">
+        <div class="grid-container" id="roomGrid"></div>
+    </div>
+
+    <script>
+        let roomsData = JSON.parse(localStorage.getItem('admin_all_rooms')) || [];
+        const HARDCODED_IMG = "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?q=80&w=2070";
+        const systemDefaultImg = localStorage.getItem('system_default_img') || HARDCODED_IMG;
+
+        // ถ้ายังไม่มีข้อมูล สร้าง 67 ห้อง (13, 18, 18, 18)
+        if (roomsData.length === 0) {
+            const roomsPerFloorConfig = [13, 18, 18, 18]; 
+            
+            roomsPerFloorConfig.forEach((count, floorIndex) => {
+                const floorNum = floorIndex + 1;
+                for (let r = 1; r <= count; r++) {
+                    let roomId = (floorNum * 100) + r;
+                    roomsData.push({
+                        id: roomId,
+                        status: 'empty',
+                        tenant: '-',
+                        price: 3500,
+                        desc: "ห้องมาตรฐาน เฟอร์นิเจอร์ครบ พร้อมเข้าอยู่",
+                        images: []
+                    });
+                }
+            });
+            localStorage.setItem('admin_all_rooms', JSON.stringify(roomsData));
+        }
+
+        const grid = document.getElementById('roomGrid');
+
+        function renderRooms() {
+            grid.innerHTML = '';
+            roomsData.forEach(room => {
+                const isOcc = room.status === 'occupied';
+                const priceShow = room.price ? parseInt(room.price).toLocaleString() : "3,500";
+
+                let imgSrc = systemDefaultImg;
+                if (room.images && room.images.length > 0) {
+                    imgSrc = room.images[0];
+                } else if (room.image) {
+                    imgSrc = room.image;
+                }
+
+                grid.innerHTML += `
+                    <a href="room_detail.html?id=${room.id}" class="room-card">
+                        <div class="img-wrapper">
+                            <span class="status-tag ${isOcc ? 'st-occupied' : 'st-empty'}">
+                                ${isOcc ? 'ไม่ว่าง' : 'ว่าง'}
+                            </span>
+                            <img src="${imgSrc}" class="room-img" onerror="this.src='${HARDCODED_IMG}'">
+                        </div>
+                        <div class="card-body">
+                            <div>
+                                <div class="room-num">ห้อง ${room.id}</div>
+                                <div class="room-price">${priceShow} บาท/เดือน</div>
+                                <div class="room-desc">${room.desc || '-'}</div>
+                            </div>
+                            <div class="btn-view">ดูรายละเอียด</div>
+                        </div>
+                    </a>
+                `;
+            });
+        }
+        renderRooms();
+    </script>
+</body>
+</html>

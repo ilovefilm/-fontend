@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ค่าน้ำ/ไฟ/เน็ต - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. ธีมสี (Chocolate Theme - เหมือนหน้าจัดการห้องพัก) --- */
+       :root { 
+  /* Sidebar ดำ */
+  --sidebar-bg: #000000;
+  --sidebar-active: #2c2c2c;
+  --text-color: #ffffff;
+
+  /* พื้นหลังเว็บ */
+  --bg-body: #f5f1e8;
+
+  /* สีหลักปุ่ม / ตัวเลข */
+  --primary: #4a3733;
+
+  --sidebar-width: 250px; 
+}
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg-body); display: flex; min-height: 100vh; }
+        
+        /* --- Sidebar Design (มาตรฐานเดียวกัน) --- */
+        .sidebar { 
+            width: var(--sidebar-width); background: var(--sidebar-bg); color: white; 
+            padding: 25px 15px; position: fixed; height: 100%; display: flex; flex-direction: column; z-index: 10;
+        }
+        .sidebar-brand { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 25px; padding-left: 10px; letter-spacing: 0.5px; }
+        .menu-item { display: flex; align-items: center; padding: 10px 15px; color: var(--text-color); text-decoration: none; border-radius: 6px; margin-bottom: 5px; font-weight: 400; font-size: 0.95rem; transition: 0.2s; }
+        .menu-item i { margin-right: 12px; width: 25px; font-size: 1rem; text-align: center; }
+        .menu-item.active { background-color: var(--sidebar-active); color: white; font-weight: 500; }
+        .menu-item:hover:not(.active) { background-color: rgba(255,255,255,0.05); color: white; }
+        .mt-auto { margin-top: auto; }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 30px; overflow-x: auto; }
+
+        /* Controls Box */
+        .controls { 
+            display: flex; justify-content: space-between; align-items: center; 
+            margin-bottom: 20px; background: white; padding: 20px; 
+            border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); 
+        }
+        .btn-save { 
+            background: var(--primary); color: white; border: none; 
+            padding: 10px 25px; border-radius: 6px; cursor: pointer; 
+            font-size: 0.95rem; transition: 0.2s; 
+        }
+        .btn-save:hover { filter: brightness(1.2); }
+
+        /* Table Styling */
+        .table-container { 
+            background: white; border-radius: 12px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); overflow: hidden; 
+            border-top: 5px solid var(--primary);
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 1100px; }
+        
+        th, td { padding: 12px 8px; text-align: center; border-bottom: 1px solid #eee; vertical-align: middle; font-size: 0.9rem; }
+        th { color: white; font-weight: 500; }
+        tr:hover { background-color: #fafafa; }
+
+        /* หัวตารางแยกสีตามหมวด */
+        .th-elec { background: #5d4037; } /* น้ำตาลเข้ม เข้ากับธีม */
+        .th-water { background: #0277bd; } /* น้ำเงิน */
+        .th-cost { background: #2e7d32; }  /* เขียว */
+        .th-main { background: var(--primary); }
+
+        /* Inputs Styling */
+        input[type="number"] {
+            border: 1px solid #ddd; border-radius: 4px; padding: 6px; 
+            text-align: center; font-size: 0.9rem; outline: none; transition: 0.2s;
+        }
+        input[type="number"]:focus { border-color: var(--primary); background: #fff; }
+
+        .meter-input { width: 75px; background: #f9f9f9; }
+        .price-input { width: 85px; background: #fffde7; font-weight: 500; color: #333; }
+        
+        .total-price { font-weight: bold; color: var(--primary); font-size: 1rem; }
+        
+        /* Status Badges */
+        .badge { padding: 5px 12px; border-radius: 15px; font-size: 0.8rem; color: white; display: inline-flex; align-items: center; gap: 5px; }
+        .status-unpaid { background: #bdbdbd; color: #555; }
+        .status-pending { background: #ffa726; cursor: pointer; }
+        .status-paid { background: #4caf50; }
+
+        /* Modal */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 450px; width: 90%; text-align: center; position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .slip-image { max-width: 100%; max-height: 60vh; border-radius: 8px; border: 1px solid #ddd; margin: 15px 0; }
+        .btn-confirm { background: #4caf50; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; width: 100%; font-size: 1rem; }
+        .close-btn { position: absolute; top: 10px; right: 15px; font-size: 1.5rem; cursor: pointer; color: #aaa; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-brand">THE ONE HOUSE 3</div>
+        <a href="admin_dashboard.html" class="menu-item"><i class="fas fa-home"></i> ภาพรวม</a>
+        <a href="admin_rooms.html" class="menu-item"><i class="fas fa-bed"></i> จัดการห้องพัก</a>
+        <a href="admin_booking.html" class="menu-item"><i class="fas fa-list-alt"></i> รายการจอง</a>
+        <a href="#" class="menu-item active"><i class="fas fa-faucet"></i> ค่าน้ำ/ไฟ/เน็ต</a>
+        <a href="admin_reports.html" class="menu-item"><i class="fas fa-tools"></i> รายการแจ้งซ่อม</a>
+        <a href="index.html" class="menu-item mt-auto"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+    </nav>
+
+    <main class="main-content">
+        <div class="controls">
+            <div>
+                <h2 style="color: var(--primary); margin-bottom: 5px;">จัดการบิลรายเดือน</h2>
+                <span style="color:#888; font-size: 0.9rem;">ประจำเดือน: กุมภาพันธ์ 2026 | ทั้งหมด 60 ห้อง</span>
+            </div>
+            <button class="btn-save" onclick="saveAll()">
+                <i class="fas fa-save"></i> บันทึกข้อมูลทั้งหมด
+            </button>
+        </div>
+
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2" class="th-main" width="70">ห้อง</th>
+                        <th colspan="2" class="th-elec">ไฟฟ้า (7บ./หน่วย)</th>
+                        <th colspan="2" class="th-water">น้ำ (18บ./หน่วย)</th>
+                        <th colspan="2" class="th-cost">ค่าใช้จ่ายคงที่ (แก้ไขได้)</th>
+                        <th rowspan="2" class="th-main" width="100">รวมสุทธิ</th>
+                        <th rowspan="2" class="th-main" width="110">สถานะ</th>
+                    </tr>
+                    <tr>
+                        <th class="th-elec">มิเตอร์เก่า</th>
+                        <th class="th-elec">มิเตอร์ใหม่</th>
+                        <th class="th-water">มิเตอร์เก่า</th>
+                        <th class="th-water">มิเตอร์ใหม่</th>
+                        <th class="th-cost">ค่าห้อง</th>
+                        <th class="th-cost">ค่า Wi-Fi</th>
+                    </tr>
+                </thead>
+                <tbody id="billTable">
+                    </tbody>
+            </table>
+        </div>
+    </main>
+
+    <div id="slipModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 style="color:var(--primary);">หลักฐานการโอนเงิน</h3>
+            <div style="font-size:0.9rem; color:#666; margin-top:5px;">ห้อง <span id="modalRoomNum"></span></div>
+            <img id="slipImg" src="" class="slip-image" alt="Slip not found">
+            <button class="btn-confirm" onclick="confirmPayment()">
+                <i class="fas fa-check-circle"></i> ยืนยันถูกต้อง (อนุมัติ)
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const RATE_ELEC = 7;
+        const RATE_WATER = 18;
+        
+        // ค่า Default
+        const DEFAULT_RENT = 3500;
+        const DEFAULT_WIFI = 300;
+
+        let bills = JSON.parse(localStorage.getItem('apartment_bills')) || {};
+        let currentViewingRoom = null;
+
+        function initTable() {
+            const tbody = document.getElementById('billTable');
+            tbody.innerHTML = '';
+
+            for (let floor = 1; floor <= 4; floor++) { // สมมติ 4 ชั้น ชั้นละ 15 ห้อง = 60 ห้อง
+                for (let roomIdx = 1; roomIdx <= 15; roomIdx++) {
+                    let roomNum = `${floor}${roomIdx.toString().padStart(2, '0')}`;
+                    
+                    // ดึงข้อมูล หรือ สร้างใหม่ถ้ายังไม่มี
+                    let data = bills[roomNum] || { 
+                        elec_old: 1000 + (floor * 100), elec_new: '', 
+                        water_old: 500 + (floor * 50), water_new: '',
+                        room_price: DEFAULT_RENT,
+                        wifi_price: DEFAULT_WIFI,
+                        status: 'unpaid', slip: null 
+                    };
+
+                    // Migration Check
+                    if(data.room_price === undefined) data.room_price = DEFAULT_RENT;
+                    if(data.wifi_price === undefined) data.wifi_price = DEFAULT_WIFI;
+
+                    // คำนวณ
+                    let total = calculateTotal(data);
+
+                    // ปุ่มสถานะ
+                    let statusBtn = `<span class="badge status-unpaid">รอชำระ</span>`;
+                    if(data.status === 'pending' && data.slip) {
+                        statusBtn = `<div class="badge status-pending" onclick="viewSlip('${roomNum}')"><i class="fas fa-eye"></i> ตรวจสลิป</div>`;
+                    } else if (data.status === 'paid') {
+                        statusBtn = `<span class="badge status-paid"><i class="fas fa-check"></i> ชำระแล้ว</span>`;
+                    }
+
+                    let row = `
+                        <tr>
+                            <td><strong>${roomNum}</strong></td>
+                            
+                            <td><input type="number" class="meter-input" value="${data.elec_old}" onchange="updateCalc('${roomNum}', this, 'elec_old')"></td>
+                            <td><input type="number" class="meter-input" value="${data.elec_new}" onchange="updateCalc('${roomNum}', this, 'elec_new')" placeholder="ระบุ"></td>
+                            
+                            <td><input type="number" class="meter-input" value="${data.water_old}" onchange="updateCalc('${roomNum}', this, 'water_old')"></td>
+                            <td><input type="number" class="meter-input" value="${data.water_new}" onchange="updateCalc('${roomNum}', this, 'water_new')" placeholder="ระบุ"></td>
+                            
+                            <td><input type="number" class="price-input" value="${data.room_price}" onchange="updateCalc('${roomNum}', this, 'room_price')"></td>
+                            <td><input type="number" class="price-input" value="${data.wifi_price}" onchange="updateCalc('${roomNum}', this, 'wifi_price')"></td>
+                            
+                            <td class="total-price" id="total-${roomNum}">${total.toLocaleString()}</td>
+                            
+                            <td id="status-${roomNum}">${statusBtn}</td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                    if(!bills[roomNum]) bills[roomNum] = data; 
+                }
+            }
+        }
+
+        // สูตรคำนวณ (แก้ได้ทุกช่อง)
+        function calculateTotal(data) {
+            let eOld = parseFloat(data.elec_old) || 0;
+            let eNew = parseFloat(data.elec_new) || 0;
+            let wOld = parseFloat(data.water_old) || 0;
+            let wNew = parseFloat(data.water_new) || 0;
+            let roomPrice = parseFloat(data.room_price) || 0;
+            let wifiPrice = parseFloat(data.wifi_price) || 0;
+
+            let eUnits = (eNew > 0) ? (eNew - eOld) : 0;
+            let wUnits = (wNew > 0) ? (wNew - wOld) : 0;
+
+            if(eUnits < 0) eUnits = 0;
+            if(wUnits < 0) wUnits = 0;
+
+            return roomPrice + wifiPrice + (eUnits * RATE_ELEC) + (wUnits * RATE_WATER);
+        }
+
+        function updateCalc(room, input, type) {
+            bills[room][type] = input.value;
+            let total = calculateTotal(bills[room]);
+            document.getElementById(`total-${room}`).innerText = total.toLocaleString();
+        }
+
+        function saveAll() {
+            localStorage.setItem('apartment_bills', JSON.stringify(bills));
+            alert('บันทึกข้อมูลทั้งหมดเรียบร้อยแล้ว!');
+        }
+
+        // --- ระบบสลิป ---
+        function viewSlip(room) {
+            currentViewingRoom = room;
+            if(bills[room].slip) {
+                document.getElementById('slipImg').src = bills[room].slip;
+                document.getElementById('modalRoomNum').innerText = room;
+                document.getElementById('slipModal').style.display = 'flex';
+            } else {
+                alert('ไม่พบไฟล์ภาพ');
+            }
+        }
+        
+        function closeModal() { document.getElementById('slipModal').style.display = 'none'; }
+        
+        function confirmPayment() {
+            if(currentViewingRoom) {
+                bills[currentViewingRoom].status = 'paid';
+                localStorage.setItem('apartment_bills', JSON.stringify(bills)); // Save immediately
+                initTable(); // Re-render to show green badge
+                closeModal();
+            }
+        }
+
+        // ปิด Modal เมื่อคลิกข้างนอก
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('slipModal')) closeModal();
+        }
+
+        initTable();
+    </script>
+</body>
+</html>

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>กฎระเบียบ - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        /* --- Setup & Theme --- */
+        :root {
+            --primary: #4a3733;      /* น้ำตาลเข้ม */
+            --accent: #8d6e63;       /* น้ำตาลอ่อน */
+            --bg-cream: #f9f7f2;     /* ครีมรองพื้น */
+            --text-dark: #333;
+            --text-light: #666;
+            --gold: #c5a059;         /* สีทองสำหรับหัวข้อ */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Kanit', sans-serif; background-color: var(--bg-cream); color: var(--text-dark); line-height: 1.6; }
+
+        /* --- Navbar (เหมือนหน้า Index) --- */
+        header {
+            position: fixed; top: 0; left: 0; width: 100%;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 50px; z-index: 1000;
+            background: rgba(255, 255, 255, 0.95);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .logo { font-size: 1.5rem; font-weight: 800; color: var(--primary); }
+        .nav-links { list-style: none; display: flex; gap: 30px; }
+        .nav-links li a { text-decoration: none; color: var(--primary); font-weight: 600; font-size: 1rem; transition: 0.3s; }
+        .nav-links li a:hover, .nav-links li a.active { color: var(--accent); }
+        
+        .btn-login {
+            text-decoration: none; background-color: var(--accent); color: #fff;
+            padding: 8px 20px; border-radius: 20px; font-size: 0.9rem; font-weight: 500; transition: 0.3s;
+        }
+        .btn-login:hover { background-color: var(--primary); transform: translateY(-2px); }
+
+        /* --- Hero Header (ส่วนหัวอลังการ) --- */
+        .page-header {
+            height: 400px;
+            background-image: linear-gradient(rgba(62, 39, 35, 0.7), rgba(62, 39, 35, 0.7)), 
+                              url('https://images.unsplash.com/photo-1541123437860-d096303d823a?q=80&w=2070'); /* รูปห้องสมุดหรือทางเดินสวยๆ */
+            background-size: cover; background-position: center; background-attachment: fixed;
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            text-align: center; color: white; margin-bottom: 60px;
+        }
+        
+        .page-header h1 {
+            font-family: 'Playfair Display', serif; /* ฟอนต์หัวข้อหรูๆ */
+            font-size: 3.5rem; margin-bottom: 10px; letter-spacing: 2px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .page-header p { font-size: 1.2rem; font-weight: 300; opacity: 0.9; }
+        .divider { width: 80px; height: 4px; background: var(--gold); margin-top: 20px; border-radius: 2px; }
+
+        /* --- Content Layout --- */
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px 80px; }
+
+        /* --- Rule Categories (Grid) --- */
+        .rules-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .rule-card {
+            background: white; padding: 40px 30px; border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: transform 0.4s ease, box-shadow 0.4s ease;
+            border-top: 5px solid var(--primary); /* แถบสีด้านบน */
+            position: relative; overflow: hidden;
+        }
+
+        .rule-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* Icon Background Effect */
+        .rule-card::before {
+            content: ''; position: absolute; top: -20px; right: -20px;
+            width: 100px; height: 100px; background: var(--bg-cream);
+            border-radius: 50%; opacity: 0.5; z-index: 0;
+        }
+
+        .card-icon {
+            font-size: 2.5rem; color: var(--primary); margin-bottom: 20px;
+            position: relative; z-index: 1;
+        }
+
+        .card-title {
+            font-size: 1.5rem; font-weight: 700; color: var(--primary);
+            margin-bottom: 20px; position: relative; z-index: 1;
+        }
+
+        .rule-list {
+            list-style: none; position: relative; z-index: 1;
+        }
+
+        .rule-list li {
+            margin-bottom: 12px; font-size: 0.95rem; color: var(--text-light);
+            display: flex; align-items: start;
+        }
+
+        .rule-list li i {
+            color: var(--gold); margin-right: 10px; margin-top: 5px; font-size: 0.8rem;
+        }
+
+        /* --- Warning Box (กฎเหล็ก) --- */
+        .warning-section {
+            background-color: #fff; border: 2px solid #ef5350;
+            border-radius: 15px; padding: 40px; margin-top: 50px;
+            text-align: center; position: relative;
+        }
+        .warning-icon { font-size: 3rem; color: #ef5350; margin-bottom: 15px; }
+        .warning-title { font-size: 1.8rem; color: #c62828; margin-bottom: 15px; font-weight: 700; }
+        .warning-text { font-size: 1.1rem; color: #555; }
+
+        /* --- Footer --- */
+        footer { background: var(--primary); color: #fff; text-align: center; padding: 20px; margin-top: auto; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header { flex-direction: column; gap: 15px; padding: 15px; }
+            .page-header h1 { font-size: 2.5rem; }
+            .rules-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">The one house3</div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="index.html">หน้าหลัก</a></li>
+                <li><a href="booking.html">จองห้อง</a></li>
+                <li><a href="rules.html" class="active">กฎหอพัก</a></li>
+                <li><a href="booking.html">รีวิว</a></li>
+            </ul>
+        </nav>
+        <a href="select_role.html" class="btn-login">เข้าสู่ระบบ/ลงทะเบียน</a>
+    </header>
+
+    <section class="page-header">
+        <h1>RULES & REGULATIONS</h1>
+        <p>กฎระเบียบการอยู่อาศัย เพื่อความสงบสุขร่วมกัน</p>
+        <div class="divider"></div>
+    </section>
+
+    <main class="container">
+        
+        <div class="rules-grid">
+            
+            <div class="rule-card">
+                <div class="card-icon"><i class="fas fa-volume-mute"></i></div>
+                <h3 class="card-title">ความสงบเรียบร้อย</h3>
+                <ul class="rule-list">
+                    <li><i class="fas fa-circle"></i> ห้ามส่งเสียงดังรบกวนผู้อื่น โดยเฉพาะหลังเวลา 22.00 น.</li>
+                    <li><i class="fas fa-circle"></i> ห้ามจัดปาร์ตี้ หรือมั่วสุมดื่มสุราในบริเวณหอพัก</li>
+                    <li><i class="fas fa-circle"></i> การเล่นดนตรีหรือเปิดเพลง ควรใช้ระดับเสียงที่เหมาะสม</li>
+                    <li><i class="fas fa-circle"></i> ห้ามทะเลาะวิวาท หากฝ่าฝืนจะเชิญออกทันที</li>
+                </ul>
+            </div>
+
+            <div class="rule-card">
+                <div class="card-icon"><i class="fas fa-broom"></i></div>
+                <h3 class="card-title">การดูแลห้องพัก</h3>
+                <ul class="rule-list">
+                    <li><i class="fas fa-circle"></i> ห้ามตอกตะปู เจาะผนัง หรือติดสติ๊กเกอร์ที่ทำให้สีลอก</li>
+                    <li><i class="fas fa-circle"></i> ห้ามเคลื่อนย้ายเฟอร์นิเจอร์หลักออกจากห้อง</li>
+                    <li><i class="fas fa-circle"></i> ขยะต้องใส่ถุงผูกให้มิดชิด และทิ้งในจุดที่กำหนดเท่านั้น</li>
+                    <li><i class="fas fa-circle"></i> รักษาความสะอาดระเบียง ไม่วางสิ่งของรกรุงรัง</li>
+                </ul>
+            </div>
+
+            <div class="rule-card">
+                <div class="card-icon"><i class="fas fa-shield-alt"></i></div>
+                <h3 class="card-title">ความปลอดภัย</h3>
+                <ul class="rule-list">
+                    <li><i class="fas fa-circle"></i> ห้ามนำบุคคลภายนอกเข้าพักค้างคืน โดยไม่แจ้งนิติบุคคล</li>
+                    <li><i class="fas fa-circle"></i> ปิดล็อคประตูทุกครั้งเมื่อออกจากห้อง หรือเข้านอน</li>
+                    <li><i class="fas fa-circle"></i> ห้ามวางรองเท้า หรือสิ่งของกีดขวางทางเดินส่วนกลาง</li>
+                    <li><i class="fas fa-circle"></i> ไม่อนุญาตให้ก็อปปี้กุญแจ/คีย์การ์ดให้บุคคลอื่น</li>
+                </ul>
+            </div>
+
+            <div class="rule-card">
+                <div class="card-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+                <h3 class="card-title">การชำระเงิน & สัญญา</h3>
+                <ul class="rule-list">
+                    <li><i class="fas fa-circle"></i> ชำระค่าเช่าภายในวันที่ 1-5 ของทุกเดือน</li>
+                    <li><i class="fas fa-circle"></i> หากเกินกำหนด มีค่าปรับวันละ 100 บาท</li>
+                    <li><i class="fas fa-circle"></i> สัญญาเช่าขั้นต่ำ 6 เดือน หรือ 1 ปี ตามตกลง</li>
+                    <li><i class="fas fa-circle"></i> การย้ายออกต้องแจ้งล่วงหน้าอย่างน้อย 30 วัน</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <div class="warning-section">
+            <i class="fas fa-exclamation-triangle warning-icon"></i>
+            <h2 class="warning-title">กฎระเบียบร้ายแรง (ฝ่าฝืน = เชิญออก)</h2>
+            <p class="warning-text">
+                1. ห้ามเสพ หรือจำหน่ายยาเสพติดทุกชนิดในพื้นที่หอพัก<br>
+                2. ห้ามเล่นการพนันทุกประเภท<br>
+                3. ห้ามเลี้ยงสัตว์ทุกชนิด (สุนัข, แมว, สัตว์เลื้อยคลาน ฯลฯ)<br>
+                4. ห้ามประกอบอาหารที่ใช้แก๊ส หรือก่อให้เกิดควันรบกวนรุนแรง
+            </p>
+        </div>
+
+    </main>
+
+    <footer>
+        <p>&copy; The One House 3 - หอพักคุณภาพ บรรยากาศอบอุ่น</p>
+    </footer>
+
+</body>
+</html>

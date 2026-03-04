@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ภาพรวม - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. ธีมสี (Chocolate Theme - ดีไซน์เดิม) --- */
+      :root { 
+  /* Sidebar ดำ */
+  --sidebar-bg: #000000;
+  --sidebar-active: #2c2c2c;
+  --text-color: #ffffff;
+
+  /* พื้นหลังเว็บ */
+  --bg-body: #f5f1e8;
+
+  /* สีหลักปุ่ม / ตัวเลข */
+  --primary: #4a3733;
+
+  --sidebar-width: 250px; 
+}
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg-body); display: flex; min-height: 100vh; }
+        
+        /* --- Sidebar --- */
+        .sidebar { 
+            width: var(--sidebar-width); 
+            background: var(--sidebar-bg); 
+            color: white; 
+            padding: 25px 15px; 
+            position: fixed; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            z-index: 10;
+        }
+        .sidebar-brand { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 25px; padding-left: 10px; letter-spacing: 0.5px; }
+        .menu-item { display: flex; align-items: center; padding: 10px 15px; color: var(--text-color); text-decoration: none; border-radius: 6px; margin-bottom: 5px; font-weight: 400; font-size: 0.95rem; transition: 0.2s; }
+        .menu-item i { margin-right: 12px; width: 25px; font-size: 1rem; text-align: center; }
+        .menu-item.active { background-color: var(--sidebar-active); color: white; font-weight: 500; }
+        .menu-item:hover:not(.active) { background-color: rgba(255,255,255,0.05); color: white; }
+        .mt-auto { margin-top: auto; }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 30px; }
+        
+        /* Dashboard Cards */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); display: flex; align-items: center; transition: 0.3s; cursor: pointer; }
+        .stat-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .stat-icon { width: 55px; height: 55px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; margin-right: 20px; color: white; }
+        .stat-info h3 { font-size: 0.95rem; color: #888; font-weight: 400; margin-bottom: 5px; }
+        .stat-info p { font-size: 1.8rem; font-weight: 600; color: var(--primary); line-height: 1; }
+
+        /* --- ส่วนแก้ไขเว็บ --- */
+        .editor-section {
+            background: white; padding: 30px; border-radius: 12px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        .editor-header { 
+            border-bottom: 1px solid #eee; padding-bottom: 15px; margin-bottom: 20px; 
+            color: var(--primary); font-size: 1.2rem; font-weight: 600;
+        }
+        
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+        
+        .input-group { margin-bottom: 15px; }
+        .input-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; }
+        .input-group input[type="text"], 
+        .input-group textarea { 
+            width: 100%; padding: 10px; border: 1px solid #ddd; 
+            border-radius: 8px; font-size: 0.95rem; outline: none;
+        }
+        .input-group textarea { height: 100px; resize: vertical; }
+
+        /* Image Preview Box */
+        .preview-box {
+            width: 100%; height: 180px; background: #f9f9f9; border: 2px dashed #ddd;
+            border-radius: 8px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+            margin-bottom: 10px; position: relative;
+        }
+        .preview-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .preview-box span { color: #aaa; font-size: 0.9rem; }
+        
+        input[type="file"] { font-size: 0.9rem; }
+
+        .btn-save {
+            background-color: var(--sidebar-bg); color: white;
+            padding: 12px 30px; border: none; border-radius: 8px;
+            font-size: 1rem; cursor: pointer; transition: 0.3s;
+            margin-top: 20px; width: 100%;
+        }
+        .btn-save:hover { background-color: var(--sidebar-active); }
+
+        /* Graph Box */
+        .graph-box {
+            background: white; padding: 30px; border-radius: 12px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            min-height: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+            color: #aaa; border: 2px dashed #e0e0e0;
+        }
+
+        @media (max-width: 900px) { .form-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-brand">THE ONE HOUSE 3</div>
+        <a href="#" class="menu-item active"><i class="fas fa-home"></i> ภาพรวม </a>
+        <a href="admin_rooms.html" class="menu-item"><i class="fas fa-bed"></i> จัดการห้องพัก</a>
+        <a href="admin_booking.html" class="menu-item"><i class="fas fa-list-alt"></i> รายการจอง</a>
+        <a href="admin_utilities.html" class="menu-item"><i class="fas fa-faucet"></i> ค่าน้ำ/ไฟ/เน็ต</a>
+        <a href="admin_reports.html" class="menu-item"><i class="fas fa-tools"></i> รายการแจ้งซ่อม</a>
+        <a href="index.html" class="menu-item mt-auto"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+    </nav>
+
+    <main class="main-content">
+        <h2 style="margin-bottom: 25px; color: var(--primary);">ภาพรวมหอพัก (Dashboard)</h2>
+        
+        <div class="stats-grid">
+            <div class="stat-card" onclick="window.location.href='admin_rooms.html'">
+                <div class="stat-icon" style="background: #4caf50;"><i class="fas fa-door-open"></i></div>
+                <div class="stat-info"><h3>ห้องว่าง</h3><p id="emptyCount">0</p></div>
+            </div>
+            <div class="stat-card" onclick="window.location.href='admin_rooms.html'">
+                <div class="stat-icon" style="background: #ef5350;"><i class="fas fa-user-check"></i></div>
+                <div class="stat-info"><h3>มีผู้เช่า</h3><p id="occupiedCount">0</p></div>
+            </div>
+            <div class="stat-card" onclick="window.location.href='admin_booking.html'">
+                <div class="stat-icon" style="background: #795548;"><i class="fas fa-list-alt"></i></div>
+                <div class="stat-info"><h3>รายการจอง</h3><p id="bookingCount">0</p></div>
+            </div>
+            <div class="stat-card" onclick="window.location.href='admin_reports.html'">
+                <div class="stat-icon" style="background: #ff9800;"><i class="fas fa-tools"></i></div>
+                <div class="stat-info"><h3>แจ้งซ่อมคงค้าง</h3><p id="repairCount">0</p></div>
+            </div>
+            <div class="stat-card" onclick="window.location.href='admin_utilities.html'">
+                <div class="stat-icon" style="background: #2196f3;"><i class="fas fa-wallet"></i></div>
+                <div class="stat-info"><h3>บิลที่ชำระแล้ว</h3><p id="paidBillCount">0</p></div>
+            </div>
+        </div>
+
+        <div class="editor-section">
+            <div class="editor-header"><i class="fas fa-edit"></i> จัดการเนื้อหาหน้าแรก (Index Page)</div>
+            
+            <div class="form-grid">
+                <div>
+                    <h4 style="margin-bottom:15px; color:#666;">1. ข้อมูลห้องแนะนำ</h4>
+                    <div class="input-group">
+                        <label>หัวข้อ:</label>
+                        <input type="text" id="featTitle" placeholder="เช่น ห้อง Standard ว่างแล้ว!">
+                    </div>
+                    <div class="input-group">
+                        <label>คำบรรยาย:</label>
+                        <textarea id="featDesc" placeholder="รายละเอียด..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label>สิ่งอำนวยความสะดวก (คั่นด้วย , ):</label>
+                        <input type="text" id="featFacilities" placeholder="แอร์, ตู้เย็น, เครื่องทำน้ำอุ่น">
+                    </div>
+                    <div class="input-group">
+                        <label>รูปห้องแนะนำ (อัปโหลด):</label>
+                        <div class="preview-box"><img id="previewFeat" src=""><span>ตัวอย่างรูป</span></div>
+                        <input type="file" accept="image/*" onchange="previewImage(this, 'previewFeat')">
+                    </div>
+                </div>
+
+                <div>
+                    <h4 style="margin-bottom:15px; color:#666;">2. รูปสไลด์ (Gallery)</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                        <div>
+                            <div class="preview-box" style="height:100px;"><img id="previewGal1" src=""></div>
+                            <input type="file" style="width:100%" accept="image/*" onchange="previewImage(this, 'previewGal1')">
+                        </div>
+                        <div>
+                            <div class="preview-box" style="height:100px;"><img id="previewGal2" src=""></div>
+                            <input type="file" style="width:100%" accept="image/*" onchange="previewImage(this, 'previewGal2')">
+                        </div>
+                        <div>
+                            <div class="preview-box" style="height:100px;"><img id="previewGal3" src=""></div>
+                            <input type="file" style="width:100%" accept="image/*" onchange="previewImage(this, 'previewGal3')">
+                        </div>
+                        <div>
+                            <div class="preview-box" style="height:100px;"><img id="previewGal4" src=""></div>
+                            <input type="file" style="width:100%" accept="image/*" onchange="previewImage(this, 'previewGal4')">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-save" onclick="saveWebsiteData()"><i class="fas fa-save"></i> บันทึกข้อมูลทั้งหมด</button>
+        </div>
+
+        <div class="graph-box">
+            <i class="fas fa-chart-line" style="font-size: 3rem; margin-bottom: 15px; color: #ddd;"></i>
+            <p style="font-size: 1.2rem; color: #666;">กราฟแสดงรายรับประจำปี</p>
+            <small>ระบบกำลังรวบรวมข้อมูลจากการชำระเงิน...</small>
+        </div>
+    </main>
+
+    <script>
+        function updateStats() {
+            const rooms = JSON.parse(localStorage.getItem('admin_all_rooms')) || [];
+            if (rooms.length > 0) {
+                const occupied = rooms.filter(r => r.status === 'occupied').length;
+                const empty = rooms.length - occupied;
+                document.getElementById('occupiedCount').innerText = occupied;
+                document.getElementById('emptyCount').innerText = empty;
+            }
+
+            const reports = JSON.parse(localStorage.getItem('admin_reports')) || [];
+            const pending = reports.filter(r => r.status === 'pending').length;
+            document.getElementById('repairCount').innerText = pending;
+
+            const bills = JSON.parse(localStorage.getItem('apartment_bills')) || {};
+            const paid = Object.values(bills).filter(b => b.status === 'paid').length;
+            document.getElementById('paidBillCount').innerText = paid;
+
+            // นับจำนวนการจอง (Booking Count)
+            const bookings = JSON.parse(localStorage.getItem('booking_requests')) || [];
+            // นับเฉพาะที่สถานะรอตรวจสอบ หรือจะนับทั้งหมดก็ได้ ในที่นี้นับทั้งหมดที่เข้ามา
+            document.getElementById('bookingCount').innerText = bookings.length;
+        }
+
+        // --- Logic อัปโหลดรูป + จัดการเนื้อหา ---
+        function loadWebsiteData() {
+            const data = JSON.parse(localStorage.getItem('websiteData')) || {};
+            if(data.featTitle) document.getElementById('featTitle').value = data.featTitle;
+            if(data.featDesc) document.getElementById('featDesc').value = data.featDesc;
+            if(data.featFacilities) document.getElementById('featFacilities').value = data.featFacilities;
+
+            showPreview('previewFeat', data.featImg);
+            showPreview('previewGal1', data.gal1);
+            showPreview('previewGal2', data.gal2);
+            showPreview('previewGal3', data.gal3);
+            showPreview('previewGal4', data.gal4);
+        }
+
+        function showPreview(elementId, src) {
+            if (src) {
+                const img = document.getElementById(elementId);
+                img.src = src;
+                img.style.display = 'block';
+                img.nextElementSibling && (img.nextElementSibling.style.display = 'none'); 
+            }
+        }
+
+        function previewImage(input, previewId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    showPreview(previewId, e.target.result);
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveWebsiteData() {
+            const data = {
+                featTitle: document.getElementById('featTitle').value,
+                featDesc: document.getElementById('featDesc').value,
+                featFacilities: document.getElementById('featFacilities').value,
+                featImg: document.getElementById('previewFeat').getAttribute('src'),
+                gal1: document.getElementById('previewGal1').getAttribute('src'),
+                gal2: document.getElementById('previewGal2').getAttribute('src'),
+                gal3: document.getElementById('previewGal3').getAttribute('src'),
+                gal4: document.getElementById('previewGal4').getAttribute('src'),
+            };
+
+            try {
+                localStorage.setItem('websiteData', JSON.stringify(data));
+                alert('บันทึกข้อมูลเรียบร้อย! ไปดูหน้าเว็บหลักได้เลยครับ');
+            } catch (e) {
+                alert('ไฟล์รูปภาพใหญ่เกินไป! กรุณาใช้รูปขนาดเล็กลงหน่อยครับ');
+            }
+        }
+
+        window.onload = function() {
+            updateStats();
+            loadWebsiteData();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายละเอียดห้องพัก - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { 
+            --primary: #4a3733; 
+            --secondary: #8d6e63;
+            --bg: #f5f1e8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }
+
+        .navbar {
+            background: #4a3733; padding: 15px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .nav-brand { color: #fff; font-size: 1.5rem; font-weight: 800; text-decoration: none; }
+        .nav-back { color: #eaddcf; text-decoration: none; font-size: 0.95rem; }
+        .nav-back:hover { color: white; text-decoration: underline; }
+
+        .content-wrapper {
+            flex: 1; display: flex; justify-content: center; align-items: center; padding: 40px 20px;
+        }
+
+        .detail-card {
+            background: white; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 900px; width: 100%; overflow: hidden; display: flex; flex-direction: column;
+        }
+        @media(min-width: 768px) { .detail-card { flex-direction: row; } }
+
+        .img-section { flex: 1; background: #ddd; display: flex; flex-direction: column; }
+        .main-img-container { height: 350px; overflow: hidden; background: #333; }
+        .detail-img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+        
+        /* Gallery Styles */
+        .gallery-wrapper {
+            background: #f1f1f1; padding: 10px; display: flex; gap: 10px; overflow-x: auto;
+            border-top: 1px solid #ddd;
+        }
+        .gallery-thumb {
+            width: 70px; height: 50px; border-radius: 4px; cursor: pointer;
+            object-fit: cover; opacity: 0.6; border: 2px solid transparent; transition: 0.2s;
+        }
+        .gallery-thumb:hover, .gallery-thumb.active {
+            opacity: 1; border-color: var(--primary); transform: scale(1.05);
+        }
+
+        .info-section {
+            flex: 1; padding: 40px; display: flex; flex-direction: column; justify-content: center;
+        }
+
+        .room-id { font-size: 2.5rem; color: var(--primary); font-weight: 800; margin-bottom: 5px; }
+        .room-status { 
+            display: inline-block; padding: 5px 15px; border-radius: 20px; 
+            font-size: 0.9rem; color: white; margin-bottom: 20px; width: fit-content;
+        }
+        .st-empty { background: #4caf50; }
+        .st-occupied { background: #ef5350; }
+
+        .price { font-size: 1.5rem; color: #333; font-weight: 600; margin-bottom: 20px; }
+        
+        .desc-box {
+            background: #f9f9f9; padding: 20px; border-radius: 10px;
+            color: #555; line-height: 1.6; margin-bottom: 30px; border-left: 4px solid var(--secondary);
+        }
+
+        .btn-book {
+            background: var(--primary); color: white; border: none; padding: 15px;
+            font-size: 1.1rem; border-radius: 8px; cursor: pointer; transition: 0.2s;
+            text-align: center; text-decoration: none;
+        }
+        .btn-book:hover { background: var(--secondary); }
+        .btn-book.disabled { background: #ccc; cursor: not-allowed; pointer-events: none; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-brand">THE ONE HOUSE 3</a>
+        <a href="booking.html" class="nav-back"><i class="fas fa-arrow-left"></i> กลับหน้ารายการห้อง</a>
+    </nav>
+
+    <div class="content-wrapper">
+        <div class="detail-card">
+            <div class="img-section">
+                <div class="main-img-container">
+                    <img id="d-img" src="" class="detail-img">
+                </div>
+                <div class="gallery-wrapper" id="d-gallery"></div>
+            </div>
+
+            <div class="info-section">
+                <h1 class="room-id">ห้อง <span id="d-id">...</span></h1>
+                <div id="d-status" class="room-status">...</div>
+                
+                <div class="price">ราคา: <span id="d-price">...</span> บาท/เดือน</div>
+                
+                <div class="desc-box">
+                    <h4 style="margin-bottom:10px; color:#333;">รายละเอียดห้องพัก</h4>
+                    <p id="d-desc">กำลังโหลดข้อมูล...</p>
+                </div>
+
+                <a href="#" id="btn-action" class="btn-book">สนใจจองห้องนี้</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const roomId = params.get('id');
+
+        const roomsData = JSON.parse(localStorage.getItem('admin_all_rooms')) || [];
+        // Hardcoded Fallback
+        const HARDCODED_IMG = "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?q=80&w=2070";
+        // ดึง System Default Image
+        const systemDefaultImg = localStorage.getItem('system_default_img') || HARDCODED_IMG;
+
+        const room = roomsData.find(r => r.id == roomId);
+
+        if (room) {
+            // เตรียมรายการรูปภาพ
+            let imagesList = [];
+            if (room.images && Array.isArray(room.images) && room.images.length > 0) {
+                imagesList = room.images;
+            } else if (room.image) {
+                imagesList = [room.image]; 
+            } else {
+                // ถ้าไม่มีรูปห้อง ให้ใช้รูป System Default
+                imagesList = [systemDefaultImg];
+            }
+
+            // แสดงผลรูปใหญ่รูปแรก
+            const mainImg = document.getElementById('d-img');
+            mainImg.src = imagesList[0];
+            mainImg.onerror = function() { this.src = HARDCODED_IMG; };
+
+            // สร้าง Gallery
+            const galleryBox = document.getElementById('d-gallery');
+            galleryBox.innerHTML = '';
+            
+            if(imagesList.length > 1) {
+                galleryBox.style.display = 'flex';
+                imagesList.forEach((imgSrc, index) => {
+                    const thumb = document.createElement('img');
+                    thumb.src = imgSrc;
+                    thumb.className = 'gallery-thumb';
+                    if(index === 0) thumb.classList.add('active'); 
+
+                    thumb.onclick = function() {
+                        mainImg.src = imgSrc;
+                        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+                        thumb.classList.add('active');
+                    };
+                    galleryBox.appendChild(thumb);
+                });
+            } else {
+                // ถ้ารูปเดียวไม่ต้องโชว์แถบ Gallery
+                galleryBox.style.display = 'none';
+            }
+
+            // ข้อมูล text
+            document.getElementById('d-id').innerText = room.id;
+            document.getElementById('d-price').innerText = parseInt(room.price).toLocaleString();
+            document.getElementById('d-desc').innerText = room.desc || "ไม่มีรายละเอียดเพิ่มเติม";
+
+            // สถานะ
+            const statusBadge = document.getElementById('d-status');
+            const isOcc = room.status === 'occupied';
+
+            if (isOcc) {
+                statusBadge.innerText = "ไม่ว่าง (Occupied)";
+                statusBadge.className = "room-status st-occupied";
+                const btn = document.getElementById('btn-action');
+                btn.innerText = "ห้องนี้มีผู้เช่าแล้ว";
+                btn.classList.add('disabled');
+            } else {
+                statusBadge.innerText = "ว่าง (Available)";
+                statusBadge.className = "room-status st-empty";
+               // ส่งเลขห้อง (id) ไปยังหน้า confirm_booking.html
+                document.getElementById('btn-action').href = "confirm_booking.html?id=" + room.id; 
+            }
+
+        } else {
+            alert("ไม่พบข้อมูลห้องพักนี้");
+            window.location.href = 'booking.html';
+        }
+    </script>
+</body>
+</html>

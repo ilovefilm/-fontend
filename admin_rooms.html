@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จัดการห้องพัก - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* --- 1. ธีมสี (Chocolate Theme - เหมือนหน้า Dashboard) --- */
+      :root { 
+  /* Sidebar ดำ */
+  --sidebar-bg: #000000;
+  --sidebar-active: #2c2c2c;
+  --text-color: #ffffff;
+
+  /* พื้นหลังเว็บ */
+  --bg-body: #f5f1e8;
+
+  /* สีหลักปุ่ม / ตัวเลข */
+  --primary: #4a3733;
+
+  --sidebar-width: 250px; 
+}
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg-body); display: flex; min-height: 100vh; }
+        
+        /* --- Sidebar Design (เป๊ะตามต้นฉบับ) --- */
+        .sidebar { 
+            width: var(--sidebar-width); 
+            background: var(--sidebar-bg); 
+            color: white; 
+            padding: 25px 15px; 
+            position: fixed; 
+            height: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            z-index: 10;
+        }
+        .sidebar-brand { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 25px; padding-left: 10px; letter-spacing: 0.5px; }
+        .menu-item { display: flex; align-items: center; padding: 10px 15px; color: var(--text-color); text-decoration: none; border-radius: 6px; margin-bottom: 5px; font-weight: 400; font-size: 0.95rem; transition: 0.2s; }
+        .menu-item i { margin-right: 12px; width: 25px; font-size: 1rem; text-align: center; }
+        .menu-item.active { background-color: var(--sidebar-active); color: white; font-weight: 500; }
+        .menu-item:hover:not(.active) { background-color: rgba(255,255,255,0.05); color: white; }
+        .mt-auto { margin-top: auto; }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 30px; }
+        
+        .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 15px; }
+        .header-actions { display: flex; gap: 10px; align-items: center; }
+        
+        .stats-summary { display: flex; gap: 15px; font-size: 0.9rem; }
+        .stat-box { padding: 6px 15px; border-radius: 20px; background: #fff; border: 1px solid #ddd; display: flex; align-items: center; gap: 5px; }
+
+        .btn-secondary {
+            background: white; border: 1px solid #ccc; color: #555;
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 5px; transition: 0.2s;
+        }
+        .btn-secondary:hover { background: #eee; }
+        
+        .btn-danger {
+            background: #ffebee; border: 1px solid #ef5350; color: #c62828;
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 5px; transition: 0.2s;
+        }
+        .btn-danger:hover { background: #ef5350; color: white; }
+
+        .room-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+        .room-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s; border-top: 5px solid #ccc; display: flex; flex-direction: column; }
+        .room-card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.1); }
+        .room-card.occupied { border-top-color: #ef5350; } 
+        .room-card.empty { border-top-color: #4caf50; }    
+        .room-img-container { width: 100%; height: 160px; background: #ddd; position: relative; cursor: pointer; overflow: hidden; }
+        .room-img { width: 100%; height: 100%; object-fit: cover; transition: 0.3s; }
+        .room-img:hover { transform: scale(1.05); }
+
+        .room-body { padding: 15px; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .room-title { font-size: 1.4rem; font-weight: bold; margin-bottom: 5px; color: #333; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 15px; font-size: 0.8rem; color: white; margin-bottom: 8px; }
+        .bg-red { background: #ef5350; } 
+        .bg-green { background: #4caf50; }
+        .tenant-info { font-size: 0.85rem; color: #777; margin-bottom: 5px; }
+        .price-info { font-size: 1rem; color: var(--primary); font-weight: bold; margin-bottom: 10px; }
+        .btn-edit-full { width: 100%; padding: 10px; border-radius: 6px; border: none; cursor: pointer; background: var(--primary); color: white; font-size: 0.9rem; transition: 0.2s; }
+        .btn-edit-full:hover { filter: brightness(1.1); }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 15px; width: 90%; max-width: 500px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); position: relative; max-height: 90vh; overflow-y: auto; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: #555; }
+        .form-control { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        textarea.form-control { height: 80px; resize: vertical; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+        .btn-save { background: #4caf50; color: white; border: none; padding: 10px 25px; border-radius: 8px; cursor: pointer; }
+        .btn-cancel { background: #ccc; color: #333; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; }
+
+        .img-upload-box { border: 2px dashed #ccc; padding: 15px; text-align: center; border-radius: 8px; background: #fafafa; margin-top: 5px; }
+        .preview-gallery { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 15px; }
+        .preview-item { position: relative; width: 80px; height: 80px; border-radius: 6px; overflow: hidden; border: 1px solid #ddd; }
+        .preview-item img { width: 100%; height: 100%; object-fit: cover; }
+        .btn-remove-img { position: absolute; top: 0; right: 0; background: rgba(220, 53, 69, 0.9); color: white; border: none; width: 20px; height: 20px; cursor: pointer; font-size: 12px; display: flex; align-items: center; justify-content: center; }
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-brand">THE ONE HOUSE 3</div>
+        <a href="admin_dashboard.html" class="menu-item"><i class="fas fa-home"></i> ภาพรวม </a>
+        <a href="#" class="menu-item active"><i class="fas fa-bed"></i> จัดการห้องพัก</a>
+        <a href="admin_booking.html" class="menu-item"><i class="fas fa-list-alt"></i> รายการจอง</a>
+        <a href="admin_utilities.html" class="menu-item"><i class="fas fa-faucet"></i> ค่าน้ำ/ไฟ/เน็ต</a>
+        <a href="admin_reports.html" class="menu-item"><i class="fas fa-tools"></i> รายการแจ้งซ่อม</a>
+        <a href="index.html" class="menu-item mt-auto"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+    </nav>
+
+    <main class="main-content">
+        <div class="header-section">
+            <h2 style="color: var(--primary);">จัดการห้องพัก (ทั้งหมด 67 ห้อง)</h2>
+            <div class="header-actions">
+                <button class="btn-secondary" onclick="document.getElementById('defaultImgInput').click()">
+                    <i class="fas fa-image"></i> เปลี่ยนรูปเริ่มต้น
+                </button>
+                <input type="file" id="defaultImgInput" hidden accept="image/*" onchange="uploadDefaultImage()">
+                
+                <button class="btn-danger" onclick="resetSystemTo67Rooms()">
+                    <i class="fas fa-sync-alt"></i> ล้างค่าเดิมเพื่อเริ่มใหม่
+                </button>
+
+                <div class="stats-summary">
+                    <div class="stat-box"><i class="fas fa-circle" style="color:#ef5350;"></i> ไม่ว่าง: <span id="count-occ">0</span></div>
+                    <div class="stat-box"><i class="fas fa-circle" style="color:#4caf50;"></i> ว่าง: <span id="count-empty">0</span></div>
+                </div>
+            </div>
+        </div>
+        <div class="room-grid" id="grid"></div>
+    </main>
+
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <h3 style="margin-bottom:15px; color:var(--primary);">แก้ไขห้อง <span id="modalRoomId"></span></h3>
+            
+            <div class="form-group">
+                <label>สถานะ</label>
+                <select id="editStatus" class="form-control" onchange="toggleTenantInput()">
+                    <option value="empty">ว่าง (Available)</option>
+                    <option value="occupied">ไม่ว่าง (Occupied)</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="tenantGroup" style="display:none;">
+                <label>ชื่อผู้เช่า</label>
+                <input type="text" id="editTenant" class="form-control" placeholder="ระบุชื่อผู้เช่า">
+            </div>
+
+            <div class="form-group">
+                <label>ราคา (บาท/เดือน)</label>
+                <input type="number" id="editPrice" class="form-control">
+            </div>
+
+            <div class="form-group">
+                <label>รายละเอียดห้อง</label>
+                <textarea id="editDesc" class="form-control" placeholder="เช่น วิวสวย, เฟอร์ครบ..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>รูปภาพห้องพัก</label>
+                <div class="img-upload-box">
+                    <input type="file" id="imageInput" multiple accept="image/*" onchange="handleImageUpload()">
+                    <p style="font-size:0.8rem; color:#888; margin-top:5px;">คลิกเพื่อเลือกไฟล์จากเครื่อง</p>
+                </div>
+                <div class="preview-gallery" id="imagePreviewContainer"></div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="closeModal()">ยกเลิก</button>
+                <button class="btn-save" onclick="saveRoomChanges()">บันทึก</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // CONFIG: ชั้น 1 (13 ห้อง), ชั้น 2-4 (18 ห้อง) รวม 67 ห้อง
+        const roomsPerFloorConfig = [13, 18, 18, 18]; 
+        
+        let roomsData = [];
+        const HARDCODED_IMG = "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?q=80&w=2070";
+        let systemDefaultImg = localStorage.getItem('system_default_img') || HARDCODED_IMG;
+        let currentEditIndex = null;
+        let currentTempImages = [];
+
+        function initRooms() {
+            const savedRooms = localStorage.getItem('admin_all_rooms');
+            if(savedRooms) {
+                roomsData = JSON.parse(savedRooms);
+            } else {
+                generateRooms();
+            }
+            renderGrid();
+        }
+
+        function generateRooms() {
+            roomsData = [];
+            roomsPerFloorConfig.forEach((count, floorIndex) => {
+                const floorNum = floorIndex + 1;
+                for (let r = 1; r <= count; r++) {
+                    let roomId = (floorNum * 100) + r;
+                    roomsData.push({
+                        id: roomId,
+                        status: 'empty',
+                        tenant: '-',
+                        price: 3500,
+                        desc: "ห้องมาตรฐาน เฟอร์นิเจอร์ครบ พร้อมเข้าอยู่",
+                        images: [] 
+                    });
+                }
+            });
+            saveData();
+        }
+
+        function resetSystemTo67Rooms() {
+            if(confirm("ยืนยันการล้างข้อมูล?\nระบบจะสร้างห้องใหม่เป็น:\n- ชั้น 1: 13 ห้อง\n- ชั้น 2-4: ชั้นละ 18 ห้อง\nรวม 67 ห้อง")) {
+                generateRooms();
+                alert("รีเซ็ตระบบเป็น 67 ห้อง (แบบใหม่) เรียบร้อยแล้ว!");
+                renderGrid();
+            }
+        }
+
+        function uploadDefaultImage() {
+            const input = document.getElementById('defaultImgInput');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        localStorage.setItem('system_default_img', e.target.result);
+                        systemDefaultImg = e.target.result;
+                        alert("เปลี่ยนรูปภาพเริ่มต้นเรียบร้อย!");
+                        renderGrid();
+                    } catch (err) { alert("ไฟล์ใหญ่เกินไป"); }
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('admin_all_rooms', JSON.stringify(roomsData));
+            updateStats();
+        }
+
+        function updateStats() {
+            const occ = roomsData.filter(r => r.status === 'occupied').length;
+            const empty = roomsData.length - occ;
+            document.getElementById('count-occ').innerText = occ;
+            document.getElementById('count-empty').innerText = empty;
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('grid');
+            grid.innerHTML = '';
+            roomsData.forEach((room, index) => {
+                const isOcc = room.status === 'occupied';
+                let showImg = systemDefaultImg;
+                if (room.images && room.images.length > 0) showImg = room.images[0];
+                else if (room.image) showImg = room.image;
+
+                const priceShow = room.price ? parseInt(room.price).toLocaleString() : "3,500";
+                
+                grid.innerHTML += `
+                <div class="room-card ${room.status}">
+                    <div class="room-img-container" onclick="openEditModal(${index})">
+                        <img src="${showImg}" class="room-img" onerror="this.src='${HARDCODED_IMG}'">
+                    </div>
+                    <div class="room-body">
+                        <div>
+                            <div class="room-title">${room.id}</div>
+                            <span class="status-badge ${isOcc ? 'bg-red' : 'bg-green'}">${isOcc ? 'ไม่ว่าง' : 'ว่าง'}</span>
+                            <div class="tenant-info"><i class="fas fa-user"></i> ${isOcc ? (room.tenant || 'ไม่ระบุ') : '-'}</div>
+                            <div class="price-info">${priceShow} ฿</div>
+                        </div>
+                        <button class="btn-edit-full" onclick="openEditModal(${index})"><i class="fas fa-edit"></i> แก้ไข</button>
+                    </div>
+                </div>`;
+            });
+            updateStats();
+        }
+
+        function openEditModal(index) {
+            currentEditIndex = index;
+            const room = roomsData[index];
+            document.getElementById('modalRoomId').innerText = room.id;
+            document.getElementById('editStatus').value = room.status;
+            document.getElementById('editTenant').value = (room.tenant === '-' || !room.tenant) ? '' : room.tenant;
+            document.getElementById('editPrice').value = room.price || 3500;
+            document.getElementById('editDesc').value = room.desc || "";
+            
+            if(room.images && Array.isArray(room.images)) currentTempImages = [...room.images];
+            else if (room.image) currentTempImages = [room.image];
+            else currentTempImages = [];
+            
+            renderPreviewGallery();
+            toggleTenantInput(); 
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        function closeModal() { document.getElementById('editModal').style.display = 'none'; }
+        
+        function toggleTenantInput() {
+            const status = document.getElementById('editStatus').value;
+            document.getElementById('tenantGroup').style.display = (status === 'occupied') ? 'block' : 'none';
+        }
+
+        function handleImageUpload() {
+            const input = document.getElementById('imageInput');
+            if (input.files) {
+                Array.from(input.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = e => { currentTempImages.push(e.target.result); renderPreviewGallery(); };
+                    reader.readAsDataURL(file);
+                });
+            }
+            input.value = '';
+        }
+
+        function renderPreviewGallery() {
+            const container = document.getElementById('imagePreviewContainer');
+            container.innerHTML = '';
+            currentTempImages.forEach((imgSrc, idx) => {
+                container.innerHTML += `<div class="preview-item"><img src="${imgSrc}"><button class="btn-remove-img" onclick="removeImage(${idx})">×</button></div>`;
+            });
+        }
+
+        function removeImage(index) {
+            currentTempImages.splice(index, 1);
+            renderPreviewGallery();
+        }
+
+        function saveRoomChanges() {
+            if (currentEditIndex !== null) {
+                const room = roomsData[currentEditIndex];
+                room.status = document.getElementById('editStatus').value;
+                room.price = document.getElementById('editPrice').value;
+                room.desc = document.getElementById('editDesc').value;
+                room.tenant = (room.status === 'occupied') ? (document.getElementById('editTenant').value || "ไม่ระบุชื่อ") : "-";
+                room.images = currentTempImages;
+                saveData();
+                renderGrid();
+                closeModal();
+            }
+        }
+
+        window.onclick = function(event) { if (event.target == document.getElementById('editModal')) closeModal(); }
+        initRooms();
+    </script>
+</body>
+</html>

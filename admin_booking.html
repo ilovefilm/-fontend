@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายการจองห้องพัก - The One House 3</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+       :root { 
+  /* Sidebar ดำ */
+  --sidebar-bg: #000000;
+  --sidebar-active: #2c2c2c;
+  --text-color: #ffffff;
+
+  /* พื้นหลังเว็บ */
+  --bg-body: #f5f1e8;
+
+  /* สีหลักปุ่ม / ตัวเลข */
+  --primary: #4a3733;
+
+  --sidebar-width: 250px; 
+}
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Kanit', sans-serif; }
+        body { background-color: var(--bg-body); display: flex; min-height: 100vh; }
+        
+        /* --- Sidebar Style --- */
+        .sidebar { 
+            width: var(--sidebar-width); background: var(--sidebar-bg); color: white; 
+            padding: 25px 15px; position: fixed; height: 100%; display: flex; flex-direction: column; z-index: 10;
+        }
+        .sidebar-brand { font-size: 1.25rem; font-weight: 700; color: #fff; margin-bottom: 25px; padding-left: 10px; letter-spacing: 0.5px; }
+        .menu-item { display: flex; align-items: center; padding: 10px 15px; color: var(--text-color); text-decoration: none; border-radius: 6px; margin-bottom: 5px; font-weight: 400; font-size: 0.95rem; transition: 0.2s; }
+        .menu-item i { margin-right: 12px; width: 25px; font-size: 1rem; text-align: center; }
+        .menu-item.active { background-color: var(--sidebar-active); color: white; font-weight: 500; }
+        .menu-item:hover:not(.active) { background-color: rgba(255,255,255,0.05); color: white; }
+        .mt-auto { margin-top: auto; }
+
+        /* --- Main Content --- */
+        .main-content { margin-left: var(--sidebar-width); flex: 1; padding: 30px; }
+        .header-section { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        
+        .btn-danger {
+            background: #ffebee; border: 1px solid #ef5350; color: #c62828;
+            padding: 8px 15px; border-radius: 6px; cursor: pointer; font-size: 0.9rem;
+            display: flex; align-items: center; gap: 5px; transition: 0.2s;
+        }
+        .btn-danger:hover { background: #ef5350; color: white; }
+
+        /* Card & Table */
+        .content-card {
+            background: white; border-radius: 12px; overflow: hidden;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); padding: 20px;
+            border-top: 5px solid var(--primary);
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 900px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; vertical-align: middle; }
+        th { background-color: #fafafa; color: var(--primary); font-weight: 600; }
+        tr:hover { background-color: #f9f9f9; }
+
+        /* Badges & Buttons */
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 15px; font-size: 0.85rem; color: white; font-weight: 500;}
+        .bg-green { background: #4caf50; }
+        .bg-orange { background: #ff9800; color: white; }
+        
+        .btn-view { background: #5d4037; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; margin-right: 5px; }
+        .btn-view:hover { background: #3e2723; }
+        .btn-del { background: #ef5350; color: white; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; }
+
+        /* --- Modal (Popup ดูสลิป) --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 25px; border-radius: 12px; max-width: 500px; width: 90%; position: relative; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: #aaa; }
+        
+        .slip-preview { width: 100%; max-height: 400px; object-fit: contain; background: #f0f0f0; border-radius: 8px; margin: 15px 0; border: 1px dashed #ccc; }
+        .detail-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.95rem; border-bottom: 1px dashed #eee; padding-bottom: 5px; }
+        .detail-label { color: #666; }
+        .detail-value { font-weight: 500; color: #333; }
+
+        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+        .btn-confirm-modal { flex: 1; background: #4caf50; color: white; border: none; padding: 12px; border-radius: 6px; cursor: pointer; font-size: 1rem; }
+        .btn-confirm-modal:hover { background: #43a047; }
+
+    </style>
+</head>
+<body>
+
+    <nav class="sidebar">
+        <div class="sidebar-brand">THE ONE HOUSE 3</div>
+        <a href="admin_dashboard.html" class="menu-item"><i class="fas fa-home"></i> ภาพรวม</a>
+        <a href="admin_rooms.html" class="menu-item"><i class="fas fa-bed"></i> จัดการห้องพัก</a>
+        <a href="#" class="menu-item active"><i class="fas fa-list-alt"></i> รายการจอง</a>
+        <a href="admin_utilities.html" class="menu-item"><i class="fas fa-faucet"></i> ค่าน้ำ/ไฟ/เน็ต</a>
+        <a href="admin_reports.html" class="menu-item"><i class="fas fa-tools"></i> รายการแจ้งซ่อม</a>
+        <a href="index.html" class="menu-item mt-auto"><i class="fas fa-sign-out-alt"></i> ออกจากระบบ</a>
+    </nav>
+
+    <main class="main-content">
+        <div class="header-section">
+            <h2 style="color: var(--primary);">รายการคำขอจองห้องพัก</h2>
+            <button class="btn-danger" onclick="clearAllBookings()">
+                <i class="fas fa-trash-alt"></i> ล้างประวัติทั้งหมด
+            </button>
+        </div>
+
+        <div class="content-card">
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>เวลา</th>
+                            <th>สถานะ</th>
+                            <th>ห้อง</th>
+                            <th>ชื่อลูกค้า</th>
+                            <th>เบอร์โทร</th>
+                            <th>วันเข้าอยู่</th>
+                            <th width="150">จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingTableBody"></tbody>
+                </table>
+                <div id="noDataMsg" style="text-align: center; padding: 50px; color: #999; display:none;">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 15px; color: #ddd;"></i>
+                    <p>ไม่มีรายการจองใหม่</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="slipModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h3 style="color:var(--primary); margin-bottom:15px;">รายละเอียดการจอง</h3>
+            
+            <div id="modalDetails">
+                </div>
+
+            <p style="margin-top:15px; font-weight:600; color:#555;">หลักฐานการโอนเงิน:</p>
+            <img id="modalSlipImg" src="" class="slip-preview" alt="สลิปการโอนเงิน">
+
+            <div class="modal-actions">
+                <button class="btn-danger" style="flex:1; justify-content:center;" onclick="closeModal()">ปิด</button>
+                <button id="modalConfirmBtn" class="btn-confirm-modal" onclick="">
+                    <i class="fas fa-check-circle"></i> อนุมัติการจอง
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.addEventListener('load', renderBookings);
+
+        function renderBookings() {
+            const bookingList = JSON.parse(localStorage.getItem('booking_requests')) || [];
+            const tbody = document.getElementById('bookingTableBody');
+            const noData = document.getElementById('noDataMsg');
+            
+            tbody.innerHTML = '';
+            if (bookingList.length === 0) {
+                noData.style.display = 'block';
+                return;
+            }
+            noData.style.display = 'none';
+
+            bookingList.slice().reverse().forEach((booking) => {
+                const tr = document.createElement('tr');
+                let badgeClass = booking.status === 'confirmed' ? 'bg-green' : 'bg-orange';
+                let statusText = booking.status === 'confirmed' ? 'อนุมัติแล้ว' : 'รอตรวจสอบ';
+
+                tr.innerHTML = `
+                    <td style="font-size:0.85rem; color:#666;">${booking.timestamp}</td>
+                    <td><span class="status-badge ${badgeClass}">${statusText}</span></td>
+                    <td style="font-weight:bold; color:var(--primary);">${booking.roomId}</td>
+                    <td>${booking.customerName}</td>
+                    <td>${booking.customerPhone}</td>
+                    <td>${booking.moveInDate}</td>
+                    <td>
+                        <button class="btn-view" onclick="viewBooking(${booking.id})" title="ดูรายละเอียด"><i class="fas fa-eye"></i></button>
+                        <button class="btn-del" onclick="deleteBooking(${booking.id})" title="ลบ"><i class="fas fa-trash"></i></button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function viewBooking(id) {
+            const bookingList = JSON.parse(localStorage.getItem('booking_requests')) || [];
+            const booking = bookingList.find(b => b.id === id);
+            
+            if(booking) {
+                // ใส่ข้อมูลลง Modal
+                const detailsHtml = `
+                    <div class="detail-row"><span class="detail-label">ชื่อลูกค้า:</span> <span class="detail-value">${booking.customerName}</span></div>
+                    <div class="detail-row"><span class="detail-label">เบอร์โทร:</span> <span class="detail-value">${booking.customerPhone}</span></div>
+                    <div class="detail-row"><span class="detail-label">ห้องที่จอง:</span> <span class="detail-value">${booking.roomId}</span></div>
+                    <div class="detail-row"><span class="detail-label">วันที่เข้าอยู่:</span> <span class="detail-value">${booking.moveInDate}</span></div>
+                    <div class="detail-row"><span class="detail-label">หมายเหตุ:</span> <span class="detail-value">${booking.note || '-'}</span></div>
+                `;
+                document.getElementById('modalDetails').innerHTML = detailsHtml;
+                
+                // จัดการรูปภาพ (ถ้าไม่มีรูปให้ใช้ Placeholder)
+                const slipImg = document.getElementById('modalSlipImg');
+                if(booking.slipImage) {
+                    slipImg.src = booking.slipImage;
+                } else {
+                    slipImg.src = "https://via.placeholder.com/400x300?text=No+Slip+Uploaded";
+                }
+
+                // ปุ่มอนุมัติ
+                const confirmBtn = document.getElementById('modalConfirmBtn');
+                if(booking.status === 'confirmed') {
+                    confirmBtn.style.display = 'none'; // ซ่อนถ้าอนุมัติแล้ว
+                } else {
+                    confirmBtn.style.display = 'block';
+                    confirmBtn.onclick = function() { confirmBooking(id); };
+                }
+
+                document.getElementById('slipModal').style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('slipModal').style.display = 'none';
+        }
+
+        function confirmBooking(id) {
+            let bookingList = JSON.parse(localStorage.getItem('booking_requests')) || [];
+            const index = bookingList.findIndex(b => b.id === id);
+            if(index !== -1) {
+                if(confirm('ยืนยันอนุมัติการจองห้องนี้?')) {
+                    bookingList[index].status = 'confirmed';
+                    localStorage.setItem('booking_requests', JSON.stringify(bookingList));
+                    closeModal();
+                    renderBookings();
+                }
+            }
+        }
+
+        function deleteBooking(id) {
+            if(confirm('ต้องการลบรายการจองนี้?')) {
+                let bookingList = JSON.parse(localStorage.getItem('booking_requests')) || [];
+                bookingList = bookingList.filter(b => b.id !== id);
+                localStorage.setItem('booking_requests', JSON.stringify(bookingList));
+                renderBookings();
+            }
+        }
+
+        function clearAllBookings() {
+            if(confirm('คำเตือน: ข้อมูลการจองทั้งหมดจะหายไป!')) {
+                localStorage.removeItem('booking_requests');
+                renderBookings();
+            }
+        }
+
+        // ปิด Modal เมื่อคลิกพื้นหลัง
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('slipModal')) closeModal();
+        }
+    </script>
+</body>
+</html>
